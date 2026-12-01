@@ -5164,6 +5164,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get membershipGateCta => 'Yıllık üyeliği başlat';
 
   @override
+  String membershipGateTrialBadge(int days) {
+    return 'İlk $days gün ücretsiz';
+  }
+
+  @override
+  String membershipGateTrialCta(int days) {
+    return '$days gün ücretsiz başla';
+  }
+
+  @override
+  String membershipGateTrialRenewal(int days, String price) {
+    return '$days gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık $price tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
+  }
+
+  @override
   String get membershipGateApple => 'Ödeme Apple güvencesinde.';
 
   @override

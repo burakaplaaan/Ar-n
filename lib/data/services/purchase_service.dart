@@ -191,6 +191,9 @@ class PurchaseService {
         '[PurchaseService] fetchStorePrices($productCategory) '
         'asked=${asked.join(',')} got=${byBase.keys.join(',')}',
       );
+      final trialDays = productCategory == ProductCategory.subscription
+          ? await _eligibleFreeTrialDays(byBase)
+          : const <String, int>{};
       return {
         for (final entry in byBase.entries)
           entry.key: StorePriceInfo(
@@ -198,6 +201,7 @@ class PurchaseService {
             priceString: entry.value.priceString,
             price: entry.value.price,
             currencyCode: entry.value.currencyCode,
+            freeTrialDays: trialDays[entry.key],
           ),
       };
     } catch (e) {
@@ -564,6 +568,52 @@ class PurchaseService {
     }
   }
 
+  /// Kullanıcının gerçekten hak kazandığı ücretsiz deneme günlerini döner.
+  ///
+  /// Android: Play yalnızca kullanıcının uygun olduğu teklifleri döndürür;
+  /// satın alma `defaultOption` ile yapıldığı için onun ücretsiz aşaması esas.
+  /// iOS: tanıtım teklifi ürüne bağlıdır, uygunluk RevenueCat'e ayrıca sorulur.
+  /// Uygunluk doğrulanamazsa deneme gösterilmez (yanlış vaat vermemek için).
+  static Future<Map<String, int>> _eligibleFreeTrialDays(
+    Map<String, StoreProduct> byBase,
+  ) async {
+    final candidates = <String, int>{};
+    for (final entry in byBase.entries) {
+      final days = _storeFreeTrialDays(entry.value);
+      if (days != null) candidates[entry.key] = days;
+    }
+    if (candidates.isEmpty || Platform.isAndroid) return candidates;
+    try {
+      final ids = [for (final key in candidates.keys) byBase[key]!.identifier];
+      final eligibility =
+          await Purchases.checkTrialOrIntroductoryPriceEligibility(ids);      candidates.removeWhere((base, _) {
+        final status = eligibility[byBase[base]!.identifier]?.status;
+        return status != IntroEligibilityStatus.introEligibilityStatusEligible;
+      });
+      return candidates;
+    } catch (e) {
+      debugPrint('[PurchaseService] trial eligibility error: $e');
+      return const {};
+    }
+  }
+
+  static int? _storeFreeTrialDays(StoreProduct product) {
+    if (Platform.isAndroid) {
+      final period = product.defaultOption?.freePhase?.billingPeriod;
+      if (period == null) return null;
+      return StorePriceInfo.trialPeriodToDays(
+        unit: period.unit.name,
+        value: period.value,
+      );
+    }
+    final intro = product.introductoryPrice;
+    if (intro == null || intro.price > 0) return null;
+    return StorePriceInfo.trialPeriodToDays(
+      unit: intro.periodUnit.name,
+      value: intro.periodNumberOfUnits * (intro.cycles < 1 ? 1 : intro.cycles),
+    );
+  }
+
   bool _hasPremium(CustomerInfo info) {
     return info.entitlements.active
         .containsKey(RevenueCatIds.premiumEntitlement);
@@ -594,6 +644,21 @@ class PurchaseService {
     final orderId = info.originalAppUserId.isNotEmpty
         ? '${info.originalAppUserId}_${product.identifier}_${DateTime.now().millisecondsSinceEpoch}'
         : '${product.identifier}_${DateTime.now().millisecondsSinceEpoch}';
+    final entitlement = info.entitlements.active[RevenueCatIds.premiumEntitlement];
+    final startedTrial = entitlement?.periodType == PeriodType.trial ||
+        (entitlement == null && _storeFreeTrialDays(product) != null);
+    if (startedTrial) {
+      // Deneme başlangıcında para alınmaz; Subscribe/Purchase gönderilirse Meta
+      // her denemeyi tam fiyatlı satış sayar.
+      unawaited(
+        MetaAppEvents.logAndroidStartTrial(
+          orderId: orderId,
+          currency: product.currencyCode,
+          predictedValue: product.price,
+        ),
+      );
+      return;
+    }
     unawaited(
       MetaAppEvents.logAndroidSubscribe(
         price: product.price,

@@ -6,6 +6,7 @@ class StorePriceInfo {
     required this.priceString,
     required this.price,
     required this.currencyCode,
+    this.freeTrialDays,
   });
 
   factory StorePriceInfo.catalogFallback(String productId) {
@@ -31,6 +32,24 @@ class StorePriceInfo {
   final String priceString;
   final double price;
   final String currencyCode;
+
+  /// Kullanıcının bu üründe hak kazandığı ücretsiz deneme günü.
+  /// Deneme yoksa veya kullanıcı uygun değilse null. Katalog fallback'i
+  /// hiçbir zaman deneme vaat etmez: uygunluk ancak mağazadan doğrulanır.
+  final int? freeTrialDays;
+
+  bool get hasFreeTrial => (freeTrialDays ?? 0) > 0;
+
+  /// Mağaza dönemini (ör. 3 gün, 1 hafta) güne çevirir. Ay/yıl gibi
+  /// gün sayısı değişken dönemler için null döner; arayüz bunları göstermez.
+  static int? trialPeriodToDays({required String unit, required int value}) {
+    if (value <= 0) return null;
+    return switch (unit) {
+      'day' => value,
+      'week' => value * 7,
+      _ => null,
+    };
+  }
 
   String get monthlyEquivalentString {
     if (price <= 0) return '';

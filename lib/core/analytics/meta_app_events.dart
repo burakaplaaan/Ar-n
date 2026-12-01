@@ -266,6 +266,29 @@ abstract final class MetaAppEvents {
     }
   }
 
+  /// Android ücretsiz deneme başlangıcı. Tahsilat olmadığı için Purchase değil,
+  /// Meta'nın standart StartTrial olayı gönderilir; tahmini değer yalnızca
+  /// parametre olarak eklenir (gelir sayılmaz).
+  static Future<void> logAndroidStartTrial({
+    required String orderId,
+    required String currency,
+    required double predictedValue,
+  }) async {
+    if (!_ready || !Platform.isAndroid) return;
+    try {
+      await _fb.logEvent(
+        name: FacebookAppEvents.eventNameStartTrial,
+        parameters: {
+          'fb_order_id': orderId,
+          'fb_currency': currency,
+          'fb_predicted_ltv': predictedValue,
+        },
+      );
+    } catch (e) {
+      debugPrint('══ ARIN ══ Meta Android StartTrial failed (sessiz): $e');
+    }
+  }
+
   /// Android Billing 8 satın almaları FBSDK 18 auto-IAP kapsamı dışında olduğu
   /// için yalnız Android manuel Purchase gönderir. iOS StoreKit eventleri
   /// native auto-log tarafından tek kaynak olarak yönetilir.

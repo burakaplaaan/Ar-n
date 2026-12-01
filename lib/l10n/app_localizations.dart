@@ -9001,6 +9001,24 @@ abstract class AppLocalizations {
   /// **'Yıllık üyeliği başlat'**
   String get membershipGateCta;
 
+  /// No description provided for @membershipGateTrialBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk {days} gün ücretsiz'**
+  String membershipGateTrialBadge(int days);
+
+  /// No description provided for @membershipGateTrialCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün ücretsiz başla'**
+  String membershipGateTrialCta(int days);
+
+  /// No description provided for @membershipGateTrialRenewal.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık {price} tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
+  String membershipGateTrialRenewal(int days, String price);
+
   /// No description provided for @membershipGateApple.
   ///
   /// In tr, this message translates to:

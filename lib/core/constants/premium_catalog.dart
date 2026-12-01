@@ -5,7 +5,7 @@ import 'revenuecat_ids.dart';
 /// satın alma her zaman Play/RevenueCat ürününe bağlı kalır.
 abstract final class PremiumCatalog {
   static const double monthlyTry = 99.99;
-  static const double yearlyTry = 499.99;
+  static const double yearlyTry = 249.99;
   static const double lifetimeTry = 1299.99;
   static const String currencyCode = 'TRY';
 

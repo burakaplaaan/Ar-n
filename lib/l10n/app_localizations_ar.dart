@@ -5137,6 +5137,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipGateCta => 'ابدأ العضوية السنوية';
 
   @override
+  String membershipGateTrialBadge(int days) {
+    return 'أول $days أيام مجانًا';
+  }
+
+  @override
+  String membershipGateTrialCta(int days) {
+    return 'ابدأ تجربة مجانية لمدة $days أيام';
+  }
+
+  @override
+  String membershipGateTrialRenewal(int days, String price) {
+    return 'استخدم آرين مجانًا لمدة $days أيام. إذا لم تُلغِ قبل انتهاء التجربة، يُخصم $price سنويًا ويتجدد الدفع كل عام. يمكنك الإلغاء من الإعدادات متى شئت.';
+  }
+
+  @override
   String get membershipGateApple => 'الدفع مؤمّن عبر Apple.';
 
   @override

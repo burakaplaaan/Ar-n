@@ -2384,6 +2384,33 @@
   "membershipGateFeatureWidgets": "Home and lock screen widgets",
   "membershipGateFeatureAds": "Ad-free use",
   "membershipGateCta": "Start yearly membership",
+  "membershipGateTrialBadge": "First {days} days free",
+  "@membershipGateTrialBadge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialCta": "Start {days}-day free trial",
+  "@membershipGateTrialCta": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialRenewal": "Use Arın free for {days} days. If you don't cancel before the trial ends, {price} is charged yearly and renews each year. You can cancel anytime in Settings.",
+  "@membershipGateTrialRenewal": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "membershipGateApple": "Payment is secured by Apple.",
   "membershipGateGoogle": "Payment is secured by Google Play.",
   "membershipGateTerms": "Terms",

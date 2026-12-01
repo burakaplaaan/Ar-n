@@ -5177,6 +5177,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipGateCta => 'Start yearly membership';
 
   @override
+  String membershipGateTrialBadge(int days) {
+    return 'First $days days free';
+  }
+
+  @override
+  String membershipGateTrialCta(int days) {
+    return 'Start $days-day free trial';
+  }
+
+  @override
+  String membershipGateTrialRenewal(int days, String price) {
+    return 'Use Arın free for $days days. If you don\'t cancel before the trial ends, $price is charged yearly and renews each year. You can cancel anytime in Settings.';
+  }
+
+  @override
   String get membershipGateApple => 'Payment is secured by Apple.';
 
   @override

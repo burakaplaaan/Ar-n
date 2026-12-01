@@ -19,7 +19,7 @@ abstract final class RevenueCatIds {
 
   // ─── Product IDs ─────────────────────────────────────────────────────────
   /// Yeni fiyatlandırma — iOS StoreKit ve Android Play ile aynı SKU'lar
-  /// (aylık 99,99 ₺ / yıllık 499,99 ₺ + 3 gün deneme / ömür boyu 1.299,99 ₺).
+  /// (aylık 99,99 ₺ / yıllık 249,99 ₺ + 3 gün deneme / ömür boyu 1.299,99 ₺).
   /// Eski lansman SKU'ları satılmaz; mevcut aboneler o fiyattan devam eder.
   static const String monthlyProductId = 'arin_premium_monthly';
   static const String yearlyProductId = 'arin_premium_yearly';

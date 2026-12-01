@@ -189,6 +189,9 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
     final showCompare = yearly == null ||
         yearly.currencyCode.toUpperCase() == 'TRY' ||
         yearly.currencyCode.toUpperCase() == 'TL';
+    // Deneme yalnızca mağaza kullanıcının uygun olduğunu doğruladıysa gösterilir.
+    final trialDays =
+        yearly != null && yearly.hasFreeTrial ? yearly.freeTrialDays : null;
     final monthlyLine = yearly == null || yearly.price <= 0
         ? null
         : l10n.premiumYearlyPerMonth(yearly.formatAmount(yearly.price / 12));
@@ -302,6 +305,28 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                                   ),
                                 ),
                               const SizedBox(height: 10),
+                              if (trialDays != null) ...[
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.emeraldLight,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 6,
+                                    ),
+                                    child: Text(
+                                      l10n.membershipGateTrialBadge(trialDays),
+                                      style: AppTextStyles.labelLarge.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
                               if (showCompare)
                                 Text(
                                   _compareTry,
@@ -348,7 +373,12 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                l10n.membershipGateRenewal,
+                                trialDays != null
+                                    ? l10n.membershipGateTrialRenewal(
+                                        trialDays,
+                                        priceLabel,
+                                      )
+                                    : l10n.membershipGateRenewal,
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.bodyMedium.copyWith(
                                   color: Colors.white.withValues(alpha: 0.55),
@@ -382,11 +412,17 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            l10n.membershipGateCta,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+                          Flexible(
+                            child: Text(
+                              trialDays != null
+                                  ? l10n.membershipGateTrialCta(trialDays)
+                                  : l10n.membershipGateCta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),

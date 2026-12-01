@@ -2384,6 +2384,33 @@
   "membershipGateFeatureWidgets": "أدوات الشاشة الرئيسية وشاشة القفل",
   "membershipGateFeatureAds": "استخدام بلا إعلانات",
   "membershipGateCta": "ابدأ العضوية السنوية",
+  "membershipGateTrialBadge": "أول {days} أيام مجانًا",
+  "@membershipGateTrialBadge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialCta": "ابدأ تجربة مجانية لمدة {days} أيام",
+  "@membershipGateTrialCta": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialRenewal": "استخدم آرين مجانًا لمدة {days} أيام. إذا لم تُلغِ قبل انتهاء التجربة، يُخصم {price} سنويًا ويتجدد الدفع كل عام. يمكنك الإلغاء من الإعدادات متى شئت.",
+  "@membershipGateTrialRenewal": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "membershipGateApple": "الدفع مؤمّن عبر Apple.",
   "membershipGateGoogle": "الدفع مؤمّن عبر Google Play.",
   "membershipGateTerms": "الشروط",

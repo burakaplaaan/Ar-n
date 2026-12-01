@@ -2384,6 +2384,33 @@
   "membershipGateFeatureWidgets": "Ana ekran ve kilit ekranı widget'ları",
   "membershipGateFeatureAds": "Reklamsız kullanım",
   "membershipGateCta": "Yıllık üyeliği başlat",
+  "membershipGateTrialBadge": "İlk {days} gün ücretsiz",
+  "@membershipGateTrialBadge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialCta": "{days} gün ücretsiz başla",
+  "@membershipGateTrialCta": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipGateTrialRenewal": "{days} gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık {price} tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
+  "@membershipGateTrialRenewal": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "membershipGateApple": "Ödeme Apple güvencesinde.",
   "membershipGateGoogle": "Ödeme Google Play güvencesinde.",
   "membershipGateTerms": "Şartlar",

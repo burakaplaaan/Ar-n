@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('iOS ile aynı TRY katalog fiyatlarını tutar', () {
     expect(PremiumCatalog.tryPriceFor(RevenueCatIds.monthlyProductId), 99.99);
-    expect(PremiumCatalog.tryPriceFor(RevenueCatIds.yearlyProductId), 499.99);
+    expect(PremiumCatalog.tryPriceFor(RevenueCatIds.yearlyProductId), 249.99);
     expect(PremiumCatalog.tryPriceFor(RevenueCatIds.lifetimeProductId), 1299.99);
   });
 
@@ -76,7 +76,7 @@ void main() {
     );
     expect(
       sellable.map((item) => item.tryPrice),
-      [99.99, 499.99, 1299.99],
+      [99.99, 249.99, 1299.99],
     );
   });
 
@@ -87,7 +87,7 @@ void main() {
     );
     expect(
       StorePriceInfo.catalogFallback(RevenueCatIds.yearlyProductId).priceString,
-      '499,99 ₺',
+      '249,99 ₺',
     );
     expect(
       StorePriceInfo.catalogFallback(RevenueCatIds.lifetimeProductId).priceString,

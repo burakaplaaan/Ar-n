@@ -12,6 +12,26 @@ void main() {
     expect(info.monthlyEquivalentString, '41,67 ₺');
   });
 
+  test('deneme dönemini güne çevirir, belirsiz dönemleri reddeder', () {
+    expect(StorePriceInfo.trialPeriodToDays(unit: 'day', value: 3), 3);
+    expect(StorePriceInfo.trialPeriodToDays(unit: 'week', value: 1), 7);
+    expect(StorePriceInfo.trialPeriodToDays(unit: 'month', value: 1), isNull);
+    expect(StorePriceInfo.trialPeriodToDays(unit: 'day', value: 0), isNull);
+  });
+
+  test('katalog fallback deneme vaat etmez', () {
+    final info = StorePriceInfo.catalogFallback('arin_premium_yearly');
+    expect(info.hasFreeTrial, isFalse);
+    const withTrial = StorePriceInfo(
+      productId: 'arin_premium_yearly',
+      priceString: '249,99 ₺',
+      price: 249.99,
+      currencyCode: 'TRY',
+      freeTrialDays: 3,
+    );
+    expect(withTrial.hasFreeTrial, isTrue);
+  });
+
   test('binlik ayracı ile TRY biçimler', () {
     expect(StorePriceInfo.formatTry(1299.99), '1.299,99');
     expect(StorePriceInfo.formatTry(99.99), '99,99');
