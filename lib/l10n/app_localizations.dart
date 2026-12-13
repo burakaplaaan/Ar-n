@@ -8920,7 +8920,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipGateBody.
   ///
   /// In tr, this message translates to:
-  /// **'Sunucu ve reklam giderleri arttı. Arın\'ı ayakta tutabilmek için senden yıllık bir destek istiyoruz. Bu destek, yılda bir kahve tutarında.'**
+  /// **'Namazını vaktinde kıl, zikrini aksatma, aklına takılanı sor. Arın her gün yanında; reklamsız ve kilitsiz.'**
   String get membershipGateBody;
 
   /// No description provided for @membershipGatePerYear.
@@ -8932,13 +8932,13 @@ abstract class AppLocalizations {
   /// No description provided for @membershipGateRenewal.
   ///
   /// In tr, this message translates to:
-  /// **'Bu destekle Arın\'ı bir yıl reklamsız ve kilitsiz kullanırsın. Ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
+  /// **'Ödeme yılda bir kez alınır ve her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
   String get membershipGateRenewal;
 
   /// No description provided for @membershipGateIncludes.
   ///
   /// In tr, this message translates to:
-  /// **'Bu üyelikle açılanlar'**
+  /// **'Premium ile açılanlar'**
   String get membershipGateIncludes;
 
   /// No description provided for @membershipGateFeaturePrayer.
@@ -9042,6 +9042,222 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Gizlilik'**
   String get membershipGatePrivacy;
+
+  /// No description provided for @membershipGateBenefitPrayer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ezan bildirimleri, kıble ve namaz vakitleri'**
+  String get membershipGateBenefitPrayer;
+
+  /// No description provided for @membershipGateBenefitZikir.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zikirmatik, Esmaü\'l-Hüsna ve günlük vird'**
+  String get membershipGateBenefitZikir;
+
+  /// No description provided for @membershipGateBenefitAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aklına takılanı İslami yapay zekaya sor'**
+  String get membershipGateBenefitAi;
+
+  /// No description provided for @membershipGateBenefitGrowth.
+  ///
+  /// In tr, this message translates to:
+  /// **'İrade takibi, Dua Halkası ve Bilgi Düellosu'**
+  String get membershipGateBenefitGrowth;
+
+  /// No description provided for @membershipGateBenefitAds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran widget\'ları, reklamsız ve kilitsiz'**
+  String get membershipGateBenefitAds;
+
+  /// No description provided for @membershipGatePerDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günde yalnızca {amount}'**
+  String membershipGatePerDay(String amount);
+
+  /// No description provided for @membershipGatePerDayKurus.
+  ///
+  /// In tr, this message translates to:
+  /// **'{kurus} kuruş'**
+  String membershipGatePerDayKurus(int kurus);
+
+  /// No description provided for @membershipSurveyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neden henüz Premium\'a geçmemeye karar verdin?'**
+  String get membershipSurveyTitle;
+
+  /// No description provided for @membershipSurveySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevabın Arın\'ı daha iyi yapmamıza yardım eder.'**
+  String get membershipSurveySubtitle;
+
+  /// No description provided for @membershipSurveyPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyatı şu an bana uygun değil'**
+  String get membershipSurveyPrice;
+
+  /// No description provided for @membershipSurveyCompare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce diğer seçeneklere bakmak istiyorum'**
+  String get membershipSurveyCompare;
+
+  /// No description provided for @membershipSurveyUnsure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benim için uygun olduğundan emin değilim'**
+  String get membershipSurveyUnsure;
+
+  /// No description provided for @membershipSurveyUsage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeterince kullanacağımdan emin değilim'**
+  String get membershipSurveyUsage;
+
+  /// No description provided for @membershipSurveyExplore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece uygulamayı keşfetmek istedim'**
+  String get membershipSurveyExplore;
+
+  /// No description provided for @membershipSurveyNoSubscription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelik tercih etmiyorum'**
+  String get membershipSurveyNoSubscription;
+
+  /// No description provided for @membershipSurveySeeOffer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklifi gör'**
+  String get membershipSurveySeeOffer;
+
+  /// No description provided for @membershipSurveyNotNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi değil'**
+  String get membershipSurveyNotNow;
+
+  /// No description provided for @membershipOfferEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hâlâ emin değil misin?'**
+  String get membershipOfferEyebrow;
+
+  /// No description provided for @membershipOfferDiscount.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} İNDİRİM'**
+  String membershipOfferDiscount(int percent);
+
+  /// No description provided for @membershipOfferInstead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerine'**
+  String get membershipOfferInstead;
+
+  /// No description provided for @membershipOfferPerYearSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'/yıl'**
+  String get membershipOfferPerYearSuffix;
+
+  /// No description provided for @membershipOfferPersonal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sana özel fiyat, {name}'**
+  String membershipOfferPersonal(String name);
+
+  /// No description provided for @membershipOfferPersonalPlain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sana özel fiyat'**
+  String get membershipOfferPersonalPlain;
+
+  /// No description provided for @membershipOfferFeatureAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Premium özellikler, reklamsız'**
+  String get membershipOfferFeatureAll;
+
+  /// No description provided for @membershipOfferFeatureDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Namaz, zikir ve Kur\'an tek yerde'**
+  String get membershipOfferFeatureDaily;
+
+  /// No description provided for @membershipOfferFeatureAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'İslami yapay zeka ve widget\'lar dahil'**
+  String get membershipOfferFeatureAi;
+
+  /// No description provided for @membershipOfferCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek Seferlik Teklifi Al'**
+  String get membershipOfferCta;
+
+  /// No description provided for @membershipOfferRenewal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık {price}. Ödeme her yıl aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
+  String membershipOfferRenewal(String price);
+
+  /// No description provided for @membershipOfferEndsIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif bitişine'**
+  String get membershipOfferEndsIn;
+
+  /// No description provided for @membershipOfferExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklifin süresi doldu.'**
+  String get membershipOfferExpired;
+
+  /// No description provided for @membershipOfferLiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirimin seni bekliyor'**
+  String get membershipOfferLiveTitle;
+
+  /// No description provided for @membershipOfferLiveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıllık {price}. Süre dolmadan dokun, kaldığın yerden devam et.'**
+  String membershipOfferLiveBody(String price);
+
+  /// No description provided for @membershipOfferLiveBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent}'**
+  String membershipOfferLiveBadge(int percent);
+
+  /// No description provided for @membershipOfferLiveRemaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan süre'**
+  String get membershipOfferLiveRemaining;
+
+  /// No description provided for @membershipOfferLiveExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif sona erdi'**
+  String get membershipOfferLiveExpired;
+
+  /// No description provided for @membershipGateOfferStill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklifin hâlâ geçerli'**
+  String get membershipGateOfferStill;
 
   /// No description provided for @premiumYearlyPlanTitle.
   ///

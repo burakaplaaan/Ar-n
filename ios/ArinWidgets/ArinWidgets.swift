@@ -6,6 +6,7 @@
 import SwiftUI
 import WidgetKit
 import AppIntents
+import ActivityKit
 
 private let kGroupId = "group.com.arin.arin"
 private let kQuoteTimelineFutureLimit = 28
@@ -2460,5 +2461,161 @@ struct ArinWidgetsBundle: WidgetBundle {
     ArinTrackingWidget()
     ArinZikirWidget()
     ArinEsmaWidget()
+    if #available(iOSApplicationExtension 16.2, *) {
+      ArinOfferLiveActivityWidget()
+    }
+  }
+}
+
+// MARK: - Üyelik teklifi Live Activity (Dinamik Ada + kilit ekranı)
+
+/// Runner'daki (`AppDelegate.swift`) tanımla birebir aynı olmalı.
+struct ArinOfferAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    var endsAt: Date
+  }
+
+  var startedAt: Date
+  var title: String
+  var body: String
+  var badge: String
+  var remainingLabel: String
+  var expiredLabel: String
+}
+
+private let kOfferGold = Color(red: 0.72, green: 0.56, blue: 0.28)
+private let kOfferEmerald = Color(red: 0.30, green: 0.69, blue: 0.53)
+private let kOfferBackground = Color(red: 0.03, green: 0.07, blue: 0.05)
+
+@available(iOSApplicationExtension 16.2, *)
+private struct ArinOfferTimerText: View {
+  let context: ActivityViewContext<ArinOfferAttributes>
+  var size: CGFloat = 17
+
+  var body: some View {
+    if context.isStale || context.state.endsAt <= Date() {
+      Text(context.attributes.expiredLabel)
+        .font(.system(size: size * 0.8, weight: .semibold))
+        .foregroundColor(.white.opacity(0.7))
+    } else {
+      Text(
+        timerInterval: context.attributes.startedAt...context.state.endsAt,
+        countsDown: true
+      )
+      .font(.system(size: size, weight: .heavy, design: .rounded))
+      .monospacedDigit()
+      .foregroundColor(.white)
+      .multilineTextAlignment(.trailing)
+    }
+  }
+}
+
+@available(iOSApplicationExtension 16.2, *)
+private struct ArinOfferBadge: View {
+  let text: String
+  var fontSize: CGFloat = 13
+
+  var body: some View {
+    Text(text)
+      .font(.system(size: fontSize, weight: .black))
+      .foregroundColor(.white)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 3)
+      .background(Capsule().fill(kOfferGold))
+  }
+}
+
+@available(iOSApplicationExtension 16.2, *)
+private struct ArinOfferLockScreenView: View {
+  let context: ActivityViewContext<ArinOfferAttributes>
+
+  var body: some View {
+    HStack(alignment: .center, spacing: 12) {
+      ZStack {
+        Circle().fill(kOfferEmerald.opacity(0.22))
+        Image(systemName: "gift.fill")
+          .font(.system(size: 20, weight: .semibold))
+          .foregroundColor(kOfferEmerald)
+      }
+      .frame(width: 44, height: 44)
+
+      VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: 6) {
+          Text(context.attributes.title)
+            .font(.system(size: 16, weight: .bold))
+            .foregroundColor(.white)
+            .lineLimit(1)
+          ArinOfferBadge(text: context.attributes.badge, fontSize: 11)
+        }
+        Text(context.attributes.body)
+          .font(.system(size: 13))
+          .foregroundColor(.white.opacity(0.72))
+          .lineLimit(2)
+      }
+
+      Spacer(minLength: 4)
+
+      VStack(alignment: .trailing, spacing: 2) {
+        Text(context.attributes.remainingLabel)
+          .font(.system(size: 11, weight: .semibold))
+          .foregroundColor(.white.opacity(0.6))
+        ArinOfferTimerText(context: context, size: 22)
+          .frame(maxWidth: 74, alignment: .trailing)
+      }
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 14)
+  }
+}
+
+@available(iOSApplicationExtension 16.2, *)
+struct ArinOfferLiveActivityWidget: Widget {
+  var body: some WidgetConfiguration {
+    ActivityConfiguration(for: ArinOfferAttributes.self) { context in
+      ArinOfferLockScreenView(context: context)
+        .activityBackgroundTint(kOfferBackground)
+        .activitySystemActionForegroundColor(.white)
+        .widgetURL(URL(string: "arin://offer"))
+    } dynamicIsland: { context in
+      DynamicIsland {
+        DynamicIslandExpandedRegion(.leading) {
+          HStack(spacing: 6) {
+            Image(systemName: "gift.fill")
+              .foregroundColor(kOfferEmerald)
+            ArinOfferBadge(text: context.attributes.badge)
+          }
+          .padding(.leading, 4)
+        }
+        DynamicIslandExpandedRegion(.trailing) {
+          ArinOfferTimerText(context: context, size: 20)
+            .frame(maxWidth: 80, alignment: .trailing)
+            .padding(.trailing, 4)
+        }
+        DynamicIslandExpandedRegion(.bottom) {
+          VStack(alignment: .leading, spacing: 2) {
+            Text(context.attributes.title)
+              .font(.system(size: 15, weight: .bold))
+              .foregroundColor(.white)
+            Text(context.attributes.body)
+              .font(.system(size: 12))
+              .foregroundColor(.white.opacity(0.72))
+              .lineLimit(2)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 4)
+        }
+      } compactLeading: {
+        Image(systemName: "gift.fill")
+          .foregroundColor(kOfferGold)
+      } compactTrailing: {
+        ArinOfferTimerText(context: context, size: 14)
+          .frame(maxWidth: 44)
+      } minimal: {
+        Image(systemName: "gift.fill")
+          .foregroundColor(kOfferGold)
+      }
+      .widgetURL(URL(string: "arin://offer"))
+      .keylineTint(kOfferEmerald)
+    }
   }
 }

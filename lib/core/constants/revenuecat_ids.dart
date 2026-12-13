@@ -25,6 +25,10 @@ abstract final class RevenueCatIds {
   static const String yearlyProductId = 'arin_premium_yearly';
   static const String lifetimeProductId = 'arin_premium_lifetime';
 
+  /// Ödeme ekranından vazgeçene bir kez gösterilen indirimli yıllık ürün
+  /// (174,99 ₺/yıl, her yıl aynı fiyattan yenilenir). Aynı `premium` grubunda.
+  static const String yearlyOfferProductId = 'arin_premium_yearly_offer';
+
   /// Eski lansman ürünleri — yalnızca sahiplik tespiti için.
   static const String legacyMonthlyProductId = 'arin_premium_monthly_launch';
   static const String legacyYearlyProductId = 'arin_premium_yearly_launch';
@@ -36,6 +40,7 @@ abstract final class RevenueCatIds {
 
   static const List<String> allYearlyProductIds = [
     yearlyProductId,
+    yearlyOfferProductId,
     legacyYearlyProductId,
   ];
 
@@ -47,6 +52,7 @@ abstract final class RevenueCatIds {
   static const List<String> sellableProductIds = [
     monthlyProductId,
     yearlyProductId,
+    yearlyOfferProductId,
     lifetimeProductId,
   ];
 

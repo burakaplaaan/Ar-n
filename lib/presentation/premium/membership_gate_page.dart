@@ -20,11 +20,14 @@ import '../../core/router/app_router_refresh.dart';
 import '../../data/models/purchase_result.dart' show PurchaseOutcomeX;
 import '../../data/models/store_price_info.dart';
 import '../../data/services/fcm_token_service.dart';
+import '../../data/services/membership_offer_service.dart';
 import '../../data/services/purchase_service.dart';
 import '../../data/services/startup_permission_policy.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/providers/user_profile_providers.dart';
 import '../shared/widgets/arin_top_toast.dart';
+import 'membership_offer_page.dart';
+import 'membership_offer_survey_sheet.dart';
 
 /// Yeni kurulumun son kapısı. Kapanmaz. Eski kurulumlarda açılmaz.
 class MembershipGatePage extends ConsumerStatefulWidget {
@@ -37,19 +40,164 @@ class MembershipGatePage extends ConsumerStatefulWidget {
   ConsumerState<MembershipGatePage> createState() => _MembershipGatePageState();
 }
 
-class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
+class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
+    with WidgetsBindingObserver {
   static const _compareTry = '999,99 ₺';
 
   StorePriceInfo? _yearly;
   bool _busy = false;
   bool _entering = false;
+  bool _offerOpen = false;
+
+  /// Süren teklifin kalan süresi; teklif yoksa ya da bittiyse null.
+  Duration? _offerLeft;
+  Timer? _offerTicker;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_loadPrice());
+      unawaited(_resumeOfferIfActive());
     });
+    _refreshOfferLeft();
+    _offerTicker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _refreshOfferLeft(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _offerTicker?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _refreshOfferLeft() {
+    if (!mounted) return;
+    final end = MembershipOffer.endsAt(ref.read(sharedPreferencesProvider));
+    Duration? left;
+    if (end != null) {
+      final d = end.difference(DateTime.now());
+      if (d > Duration.zero) left = d;
+    }
+    if (left?.inSeconds == _offerLeft?.inSeconds) return;
+    setState(() => _offerLeft = left);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Dinamik Ada'ya dokunup dönen kullanıcı teklif ekranına geri gelir.
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_resumeOfferIfActive());
+    }
+  }
+
+  String _displayName() {
+    final prefs = ref.read(sharedPreferencesProvider);
+    return prefs.getString(kOnboardingDisplayNameKey)?.trim() ?? '';
+  }
+
+  /// Süresi dolmamış bir teklif varsa (uygulama yeniden açıldı ya da
+  /// Dinamik Ada'dan dönüldü) teklif ekranını tekrar gösterir.
+  Future<void> _resumeOfferIfActive() async {
+    if (!mounted || _busy || _entering || _offerOpen) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (MembershipOffer.isActive(prefs)) {
+      await _openOffer();
+    } else if (MembershipOffer.wasStarted(prefs)) {
+      unawaited(OfferLiveActivity.end());
+    }
+  }
+
+  /// Ödeme penceresi kapatıldı: teklif hiç başlamadıysa anket, sürüyorsa
+  /// doğrudan teklif. Süresi dolmuş teklif bir daha gösterilmez.
+  Future<void> _onPurchaseCancelled() async {
+    if (!mounted || _entering || _offerOpen) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (MembershipOffer.isActive(prefs)) {
+      await _openOffer();
+      return;
+    }
+    if (MembershipOffer.wasStarted(prefs)) return;
+
+    final result = await showMembershipSurveySheet(context);
+    final answer = result.answer;
+    if (answer != null) {
+      await prefs.setString(kMembershipOfferSurveyAnswerKey, answer.id);
+    }
+    unawaited(
+      ArinAnalytics.log('membership_offer_survey', {
+        'answer': answer?.id ?? 'none',
+        'see_offer': result.seeOffer ? 1 : 0,
+      }),
+    );
+    if (!mounted || !result.seeOffer) return;
+    await _startOffer();
+  }
+
+  Future<void> _startOffer() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final endsAt = await MembershipOffer.start(prefs);
+    final startedAt = MembershipOffer.startedAt(prefs) ?? DateTime.now();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    const fallbackPrice = '174,99 ₺';
+    var price = fallbackPrice;
+    var percent = 30;
+    try {
+      final prices = await ref.read(purchaseServiceProvider).fetchStorePrices([
+        RevenueCatIds.yearlyOfferProductId,
+        RevenueCatIds.yearlyProductId,
+      ]);
+      final offer = prices[RevenueCatIds.yearlyOfferProductId];
+      final regular = prices[RevenueCatIds.yearlyProductId] ?? _yearly;
+      if (offer != null) {
+        price = offer.priceString;
+        if (regular != null) {
+          final p = MembershipOffer.discountPercent(
+            regular: regular.price,
+            offer: offer.price,
+          );
+          if (p > 0) percent = p;
+        }
+      }
+    } catch (_) {}
+    unawaited(
+      OfferLiveActivity.start(
+        startedAt: startedAt,
+        endsAt: endsAt,
+        title: l10n.membershipOfferLiveTitle,
+        body: l10n.membershipOfferLiveBody(price),
+        badge: l10n.membershipOfferLiveBadge(percent),
+        remainingLabel: l10n.membershipOfferLiveRemaining,
+        expiredLabel: l10n.membershipOfferLiveExpired,
+      ),
+    );
+    if (!mounted) return;
+    await _openOffer();
+  }
+
+  Future<void> _openOffer() async {
+    if (_offerOpen || !mounted) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final endsAt = MembershipOffer.endsAt(prefs);
+    if (endsAt == null || !DateTime.now().isBefore(endsAt)) return;
+    _offerOpen = true;
+    final purchased = await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => MembershipOfferPage(
+          endsAt: endsAt,
+          name: _displayName(),
+        ),
+      ),
+    );
+    _offerOpen = false;
+    if (!mounted) return;
+    if (purchased == true) await _enterApp();
   }
 
   Future<void> _loadPrice() async {
@@ -81,7 +229,10 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
       if (!mounted) return;
       if (result.isSuccess) {
         await _enterApp();
-      } else if (!result.isCancelled) {
+      } else if (result.isCancelled) {
+        if (mounted) setState(() => _busy = false);
+        await _onPurchaseCancelled();
+      } else {
         final msg = result.userMessage;
         if (msg != null) showArinTopToast(context, msg);
       }
@@ -133,6 +284,7 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
   Future<void> _enterApp() async {
     if (_entering) return;
     _entering = true;
+    unawaited(OfferLiveActivity.end());
     final prefs = ref.read(sharedPreferencesProvider);
     final name = prefs.getString(kOnboardingDisplayNameKey)?.trim() ?? '';
     await prefs.setBool(profileNameLockedByUserKey, name.isNotEmpty);
@@ -192,18 +344,12 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
     // Deneme yalnızca mağaza kullanıcının uygun olduğunu doğruladıysa gösterilir.
     final trialDays =
         yearly != null && yearly.hasFreeTrial ? yearly.freeTrialDays : null;
-    final monthlyLine = yearly == null || yearly.price <= 0
-        ? null
-        : l10n.premiumYearlyPerMonth(yearly.formatAmount(yearly.price / 12));
+    final perDayLine = _perDayLine(l10n, yearly);
     const features = <String Function(AppLocalizations)>[
       _prayer,
       _zikir,
-      _widgets,
-      _explore,
       _ai,
-      _will,
-      _circle,
-      _duel,
+      _growth,
       _ads,
     ];
 
@@ -363,7 +509,7 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                                     vertical: 5,
                                   ),
                                   child: Text(
-                                    l10n.membershipGatePerYear,
+                                    perDayLine,
                                     style: AppTextStyles.labelMedium.copyWith(
                                       color: AppColors.emeraldLight,
                                       fontWeight: FontWeight.w800,
@@ -393,6 +539,16 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                     ],
                   ),
                 ),
+                if (_offerLeft != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 4, 22, 4),
+                    child: _OfferReturnButton(
+                      title: l10n.membershipGateOfferStill,
+                      action: l10n.membershipSurveySeeOffer,
+                      clock: _clock(_offerLeft!),
+                      onTap: _busy ? null : () => unawaited(_openOffer()),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
                   child: SizedBox(
@@ -432,15 +588,6 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
                     ),
                   ),
                 ),
-                if (monthlyLine != null)
-                  Text(
-                    monthlyLine,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: Colors.white.withValues(alpha: 0.62),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 const SizedBox(height: 4),
                 Text(
                   storeLine,
@@ -506,6 +653,25 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage> {
     );
   }
 
+  /// "Günde yalnızca 68 kuruş". TRY dışı para birimlerinde "yılda bir kez".
+  static String _perDayLine(AppLocalizations l10n, StorePriceInfo? yearly) {
+    if (yearly == null || yearly.price <= 0) return l10n.membershipGatePerYear;
+    final code = yearly.currencyCode.toUpperCase();
+    if (code != 'TRY' && code != 'TL') return l10n.membershipGatePerYear;
+    final perDay = yearly.price / 365;
+    if (perDay >= 1) {
+      return l10n.membershipGatePerDay(yearly.formatAmount(perDay));
+    }
+    final kurus = (perDay * 100).floor();
+    return l10n.membershipGatePerDay(l10n.membershipGatePerDayKurus(kurus));
+  }
+
+  static String _clock(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final sec = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$sec';
+  }
+
   Widget _dot() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -543,15 +709,11 @@ class _GateMark extends StatelessWidget {
   }
 }
 
-String _prayer(AppLocalizations l10n) => l10n.membershipGateFeaturePrayer;
-String _zikir(AppLocalizations l10n) => l10n.membershipGateFeatureZikir;
-String _widgets(AppLocalizations l10n) => l10n.membershipGateFeatureWidgets;
-String _explore(AppLocalizations l10n) => l10n.membershipGateFeatureExplore;
-String _ai(AppLocalizations l10n) => l10n.membershipGateFeatureAi;
-String _will(AppLocalizations l10n) => l10n.membershipGateFeatureWill;
-String _circle(AppLocalizations l10n) => l10n.membershipGateFeatureCircle;
-String _duel(AppLocalizations l10n) => l10n.membershipGateFeatureDuel;
-String _ads(AppLocalizations l10n) => l10n.membershipGateFeatureAds;
+String _prayer(AppLocalizations l10n) => l10n.membershipGateBenefitPrayer;
+String _zikir(AppLocalizations l10n) => l10n.membershipGateBenefitZikir;
+String _ai(AppLocalizations l10n) => l10n.membershipGateBenefitAi;
+String _growth(AppLocalizations l10n) => l10n.membershipGateBenefitGrowth;
+String _ads(AppLocalizations l10n) => l10n.membershipGateBenefitAds;
 
 class _Link extends StatelessWidget {
   const _Link({required this.label, required this.onTap});
@@ -579,3 +741,114 @@ class _Link extends StatelessWidget {
   }
 }
 
+
+/// Teklif ekranı X ile kapatıldıysa, süre bitene kadar ödeme ekranında
+/// teklife geri dönme butonu.
+class _OfferReturnButton extends StatelessWidget {
+  const _OfferReturnButton({
+    required this.title,
+    required this.action,
+    required this.clock,
+    required this.onTap,
+  });
+
+  final String title;
+  final String action;
+  final String clock;
+  final VoidCallback? onTap;
+
+  static const _red = Color(0xFFE5484D);
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _red.withValues(alpha: 0.14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: _red.withValues(alpha: 0.8), width: 1.2),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
+            children: [
+              const Icon(Icons.card_giftcard_rounded, color: _red, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.timer_rounded,
+                          size: 14,
+                          color: Color(0xFFFFB4B6),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          clock,
+                          style: const TextStyle(
+                            color: Color(0xFFFFB4B6),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _red,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        action,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -5093,17 +5093,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get membershipGateBody =>
-      'ارتفعت تكاليف الخادم والإعلانات. بدل إغلاق آرين نطلب دعمًا سنويًا. هذا الدعم بقدر فنجان قهوة في السنة.';
+      'صلِّ في وقتك، وداوم على ذكرك، واسأل عمّا يشغلك. آرين معك كل يوم، بلا إعلانات وبلا قفل.';
 
   @override
   String get membershipGatePerYear => 'مرة في السنة';
 
   @override
   String get membershipGateRenewal =>
-      'بهذا الدعم تستخدم آرين بلا إعلانات وبلا قفل لمدة سنة. يتجدد الدفع كل عام. يمكنك الإلغاء من الإعدادات متى شئت.';
+      'يُدفع مرة في السنة ويتجدد سنويًا. يمكنك الإلغاء من الإعدادات متى شئت.';
 
   @override
-  String get membershipGateIncludes => 'تفتح هذه العضوية';
+  String get membershipGateIncludes => 'ما يفتحه بريميوم';
 
   @override
   String get membershipGateFeaturePrayer => 'مواقيت الصلاة والقبلة';
@@ -5162,6 +5162,135 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get membershipGatePrivacy => 'الخصوصية';
+
+  @override
+  String get membershipGateBenefitPrayer =>
+      'تنبيهات الأذان والقبلة ومواقيت الصلاة';
+
+  @override
+  String get membershipGateBenefitZikir =>
+      'المسبحة والأسماء الحسنى والورد اليومي';
+
+  @override
+  String get membershipGateBenefitAi =>
+      'اسأل الذكاء الاصطناعي الإسلامي ما تشاء';
+
+  @override
+  String get membershipGateBenefitGrowth =>
+      'متابعة الإرادة وحلقة الدعاء ومباراة المعرفة';
+
+  @override
+  String get membershipGateBenefitAds =>
+      'أدوات الشاشة الرئيسية، بلا إعلانات وبلا قفل';
+
+  @override
+  String membershipGatePerDay(String amount) {
+    return '$amount فقط في اليوم';
+  }
+
+  @override
+  String membershipGatePerDayKurus(int kurus) {
+    return '$kurus قروش';
+  }
+
+  @override
+  String get membershipSurveyTitle => 'لماذا قررت ألا تنتقل إلى بريميوم بعد؟';
+
+  @override
+  String get membershipSurveySubtitle => 'إجابتك تساعدنا على تحسين آرين.';
+
+  @override
+  String get membershipSurveyPrice => 'السعر لا يناسبني حاليًا';
+
+  @override
+  String get membershipSurveyCompare => 'أريد النظر في خيارات أخرى أولًا';
+
+  @override
+  String get membershipSurveyUnsure => 'لست متأكدًا أنه مناسب لي';
+
+  @override
+  String get membershipSurveyUsage => 'لست متأكدًا أنني سأستخدمه بما يكفي';
+
+  @override
+  String get membershipSurveyExplore => 'أردت فقط استكشاف التطبيق';
+
+  @override
+  String get membershipSurveyNoSubscription => 'لا أفضّل الاشتراكات';
+
+  @override
+  String get membershipSurveySeeOffer => 'اعرض العرض';
+
+  @override
+  String get membershipSurveyNotNow => 'ليس الآن';
+
+  @override
+  String get membershipOfferEyebrow => 'ما زلت مترددًا؟';
+
+  @override
+  String membershipOfferDiscount(int percent) {
+    return 'خصم $percent٪';
+  }
+
+  @override
+  String get membershipOfferInstead => 'بدلًا من';
+
+  @override
+  String get membershipOfferPerYearSuffix => '/سنة';
+
+  @override
+  String membershipOfferPersonal(String name) {
+    return 'سعر خاص لك يا $name';
+  }
+
+  @override
+  String get membershipOfferPersonalPlain => 'سعر خاص لك';
+
+  @override
+  String get membershipOfferFeatureAll => 'كل مزايا بريميوم بلا إعلانات';
+
+  @override
+  String get membershipOfferFeatureDaily =>
+      'الصلاة والذكر والقرآن في مكان واحد';
+
+  @override
+  String get membershipOfferFeatureAi =>
+      'الذكاء الاصطناعي الإسلامي والأدوات مشمولة';
+
+  @override
+  String get membershipOfferCta => 'احصل على العرض لمرة واحدة';
+
+  @override
+  String membershipOfferRenewal(String price) {
+    return '$price سنويًا. يتجدد كل عام بالسعر نفسه. يمكنك الإلغاء من الإعدادات متى شئت.';
+  }
+
+  @override
+  String get membershipOfferEndsIn => 'ينتهي العرض بعد';
+
+  @override
+  String get membershipOfferExpired => 'انتهت صلاحية هذا العرض.';
+
+  @override
+  String get membershipOfferLiveTitle => 'خصمك بانتظارك';
+
+  @override
+  String membershipOfferLiveBody(String price) {
+    return '$price سنويًا. اضغط قبل انتهاء الوقت لتكمل من حيث توقفت.';
+  }
+
+  @override
+  String membershipOfferLiveBadge(int percent) {
+    return '$percent٪';
+  }
+
+  @override
+  String get membershipOfferLiveRemaining => 'الوقت المتبقي';
+
+  @override
+  String get membershipOfferLiveExpired => 'انتهى العرض';
+
+  @override
+  String get membershipGateOfferStill => 'عرضك ما زال متاحًا';
 
   @override
   String get premiumYearlyPlanTitle => 'Premium سنوي';

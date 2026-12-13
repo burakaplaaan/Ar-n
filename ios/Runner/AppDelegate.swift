@@ -1,3 +1,4 @@
+import ActivityKit
 import Flutter
 import CoreLocation
 import UIKit
@@ -72,6 +73,32 @@ import workmanager_apple
           appId: appId,
           result: result
         )
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    // Üyelik teklifinin Dinamik Ada / kilit ekranı geri sayımı.
+    let offerActivityChannel = FlutterMethodChannel(
+      name: "com.arin.arin/offer_activity",
+      binaryMessenger: messenger
+    )
+    offerActivityChannel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "start":
+        guard let args = call.arguments as? [String: Any] else {
+          result(FlutterError(code: "bad_args", message: "args missing", details: nil))
+          return
+        }
+        if #available(iOS 16.2, *) {
+          ArinOfferActivityManager.start(args: args)
+        }
+        result(nil)
+      case "end":
+        if #available(iOS 16.2, *) {
+          ArinOfferActivityManager.endAll()
+        }
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -216,5 +243,68 @@ final class ArinCompassStreamHandler: NSObject, FlutterStreamHandler, CLLocation
 
   func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
     sink?(FlutterError(code: "heading_error", message: error.localizedDescription, details: nil))
+  }
+}
+
+// MARK: - Üyelik teklifi Live Activity
+
+/// Widget eklentisindeki (`ArinWidgets`) tanımla birebir aynı olmalı:
+/// ActivityKit iki hedefteki türü adıyla eşleştirir.
+struct ArinOfferAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    var endsAt: Date
+  }
+
+  var startedAt: Date
+  var title: String
+  var body: String
+  var badge: String
+  var remainingLabel: String
+  var expiredLabel: String
+}
+
+@available(iOS 16.2, *)
+enum ArinOfferActivityManager {
+  static func start(args: [String: Any]) {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    guard let startedMs = (args["startedAtMs"] as? NSNumber)?.doubleValue,
+          let endsMs = (args["endsAtMs"] as? NSNumber)?.doubleValue else { return }
+    let startedAt = Date(timeIntervalSince1970: startedMs / 1000)
+    let endsAt = Date(timeIntervalSince1970: endsMs / 1000)
+    guard endsAt > Date() else { return }
+
+    // Aynı teklif için ikinci bir activity açma.
+    if Activity<ArinOfferAttributes>.activities.contains(where: {
+      abs($0.content.state.endsAt.timeIntervalSince(endsAt)) < 1
+    }) {
+      return
+    }
+
+    let attributes = ArinOfferAttributes(
+      startedAt: startedAt,
+      title: args["title"] as? String ?? "",
+      body: args["body"] as? String ?? "",
+      badge: args["badge"] as? String ?? "",
+      remainingLabel: args["remainingLabel"] as? String ?? "",
+      expiredLabel: args["expiredLabel"] as? String ?? ""
+    )
+    let content = ActivityContent(
+      state: ArinOfferAttributes.ContentState(endsAt: endsAt),
+      staleDate: endsAt
+    )
+    Task {
+      for activity in Activity<ArinOfferAttributes>.activities {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+      _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+    }
+  }
+
+  static func endAll() {
+    Task {
+      for activity in Activity<ArinOfferAttributes>.activities {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+    }
   }
 }

@@ -5120,17 +5120,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get membershipGateBody =>
-      'Sunucu ve reklam giderleri arttı. Arın\'ı ayakta tutabilmek için senden yıllık bir destek istiyoruz. Bu destek, yılda bir kahve tutarında.';
+      'Namazını vaktinde kıl, zikrini aksatma, aklına takılanı sor. Arın her gün yanında; reklamsız ve kilitsiz.';
 
   @override
   String get membershipGatePerYear => 'yılda bir kez';
 
   @override
   String get membershipGateRenewal =>
-      'Bu destekle Arın\'ı bir yıl reklamsız ve kilitsiz kullanırsın. Ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
+      'Ödeme yılda bir kez alınır ve her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
 
   @override
-  String get membershipGateIncludes => 'Bu üyelikle açılanlar';
+  String get membershipGateIncludes => 'Premium ile açılanlar';
 
   @override
   String get membershipGateFeaturePrayer => 'Namaz vakitleri ve kıble';
@@ -5189,6 +5189,138 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get membershipGatePrivacy => 'Gizlilik';
+
+  @override
+  String get membershipGateBenefitPrayer =>
+      'Ezan bildirimleri, kıble ve namaz vakitleri';
+
+  @override
+  String get membershipGateBenefitZikir =>
+      'Zikirmatik, Esmaü\'l-Hüsna ve günlük vird';
+
+  @override
+  String get membershipGateBenefitAi =>
+      'Aklına takılanı İslami yapay zekaya sor';
+
+  @override
+  String get membershipGateBenefitGrowth =>
+      'İrade takibi, Dua Halkası ve Bilgi Düellosu';
+
+  @override
+  String get membershipGateBenefitAds =>
+      'Ana ekran widget\'ları, reklamsız ve kilitsiz';
+
+  @override
+  String membershipGatePerDay(String amount) {
+    return 'Günde yalnızca $amount';
+  }
+
+  @override
+  String membershipGatePerDayKurus(int kurus) {
+    return '$kurus kuruş';
+  }
+
+  @override
+  String get membershipSurveyTitle =>
+      'Neden henüz Premium\'a geçmemeye karar verdin?';
+
+  @override
+  String get membershipSurveySubtitle =>
+      'Cevabın Arın\'ı daha iyi yapmamıza yardım eder.';
+
+  @override
+  String get membershipSurveyPrice => 'Fiyatı şu an bana uygun değil';
+
+  @override
+  String get membershipSurveyCompare =>
+      'Önce diğer seçeneklere bakmak istiyorum';
+
+  @override
+  String get membershipSurveyUnsure =>
+      'Benim için uygun olduğundan emin değilim';
+
+  @override
+  String get membershipSurveyUsage => 'Yeterince kullanacağımdan emin değilim';
+
+  @override
+  String get membershipSurveyExplore => 'Sadece uygulamayı keşfetmek istedim';
+
+  @override
+  String get membershipSurveyNoSubscription => 'Abonelik tercih etmiyorum';
+
+  @override
+  String get membershipSurveySeeOffer => 'Teklifi gör';
+
+  @override
+  String get membershipSurveyNotNow => 'Şimdi değil';
+
+  @override
+  String get membershipOfferEyebrow => 'Hâlâ emin değil misin?';
+
+  @override
+  String membershipOfferDiscount(int percent) {
+    return '%$percent İNDİRİM';
+  }
+
+  @override
+  String get membershipOfferInstead => 'Yerine';
+
+  @override
+  String get membershipOfferPerYearSuffix => '/yıl';
+
+  @override
+  String membershipOfferPersonal(String name) {
+    return 'Sana özel fiyat, $name';
+  }
+
+  @override
+  String get membershipOfferPersonalPlain => 'Sana özel fiyat';
+
+  @override
+  String get membershipOfferFeatureAll => 'Tüm Premium özellikler, reklamsız';
+
+  @override
+  String get membershipOfferFeatureDaily => 'Namaz, zikir ve Kur\'an tek yerde';
+
+  @override
+  String get membershipOfferFeatureAi =>
+      'İslami yapay zeka ve widget\'lar dahil';
+
+  @override
+  String get membershipOfferCta => 'Tek Seferlik Teklifi Al';
+
+  @override
+  String membershipOfferRenewal(String price) {
+    return 'Yıllık $price. Ödeme her yıl aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
+  }
+
+  @override
+  String get membershipOfferEndsIn => 'Teklif bitişine';
+
+  @override
+  String get membershipOfferExpired => 'Teklifin süresi doldu.';
+
+  @override
+  String get membershipOfferLiveTitle => 'İndirimin seni bekliyor';
+
+  @override
+  String membershipOfferLiveBody(String price) {
+    return 'Yıllık $price. Süre dolmadan dokun, kaldığın yerden devam et.';
+  }
+
+  @override
+  String membershipOfferLiveBadge(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get membershipOfferLiveRemaining => 'Kalan süre';
+
+  @override
+  String get membershipOfferLiveExpired => 'Teklif sona erdi';
+
+  @override
+  String get membershipGateOfferStill => 'Teklifin hâlâ geçerli';
 
   @override
   String get premiumYearlyPlanTitle => 'Yıllık Premium';

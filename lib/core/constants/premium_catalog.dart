@@ -6,6 +6,7 @@ import 'revenuecat_ids.dart';
 abstract final class PremiumCatalog {
   static const double monthlyTry = 99.99;
   static const double yearlyTry = 249.99;
+  static const double yearlyOfferTry = 174.99;
   static const double lifetimeTry = 1299.99;
   static const String currencyCode = 'TRY';
 
@@ -18,6 +19,7 @@ abstract final class PremiumCatalog {
     return switch (base) {
       RevenueCatIds.monthlyProductId => monthlyTry,
       RevenueCatIds.yearlyProductId => yearlyTry,
+      RevenueCatIds.yearlyOfferProductId => yearlyOfferTry,
       RevenueCatIds.lifetimeProductId => lifetimeTry,
       _ => null,
     };
@@ -29,7 +31,8 @@ abstract final class PremiumCatalog {
     if (base == RevenueCatIds.monthlyProductId) {
       return [base, '$base:$androidMonthlyBasePlanId'];
     }
-    if (base == RevenueCatIds.yearlyProductId) {
+    if (base == RevenueCatIds.yearlyProductId ||
+        base == RevenueCatIds.yearlyOfferProductId) {
       return [base, '$base:$androidYearlyBasePlanId'];
     }
     return [base];

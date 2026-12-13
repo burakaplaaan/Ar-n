@@ -5134,17 +5134,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipGateBody =>
-      'Server and ad costs went up. Instead of closing Arın, we\'re asking for a yearly contribution. It\'s about the price of one coffee a year.';
+      'Pray on time, keep up your dhikr, ask what\'s on your mind. Arın is with you every day, ad-free and fully unlocked.';
 
   @override
   String get membershipGatePerYear => 'once a year';
 
   @override
   String get membershipGateRenewal =>
-      'With this, you use Arın ad-free and unlocked for a year. Payment renews each year. You can cancel anytime in Settings.';
+      'Charged once a year and renews yearly. You can cancel anytime in Settings.';
 
   @override
-  String get membershipGateIncludes => 'This membership opens';
+  String get membershipGateIncludes => 'What Premium unlocks';
 
   @override
   String get membershipGateFeaturePrayer => 'Prayer times and qibla';
@@ -5202,6 +5202,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipGatePrivacy => 'Privacy';
+
+  @override
+  String get membershipGateBenefitPrayer =>
+      'Adhan alerts, qibla and prayer times';
+
+  @override
+  String get membershipGateBenefitZikir =>
+      'Tasbih counter, Asma ul-Husna and daily wird';
+
+  @override
+  String get membershipGateBenefitAi => 'Ask the Islamic AI anything';
+
+  @override
+  String get membershipGateBenefitGrowth =>
+      'Willpower tracking, Prayer Circle and Knowledge Duel';
+
+  @override
+  String get membershipGateBenefitAds =>
+      'Home screen widgets, ad-free and unlocked';
+
+  @override
+  String membershipGatePerDay(String amount) {
+    return 'Only $amount a day';
+  }
+
+  @override
+  String membershipGatePerDayKurus(int kurus) {
+    return '$kurus kuruş';
+  }
+
+  @override
+  String get membershipSurveyTitle =>
+      'Why did you decide not to go Premium yet?';
+
+  @override
+  String get membershipSurveySubtitle =>
+      'Your answer helps us make Arın better.';
+
+  @override
+  String get membershipSurveyPrice =>
+      'The price doesn\'t work for me right now';
+
+  @override
+  String get membershipSurveyCompare => 'I want to look at other options first';
+
+  @override
+  String get membershipSurveyUnsure => 'I\'m not sure it\'s right for me';
+
+  @override
+  String get membershipSurveyUsage => 'I\'m not sure I\'ll use it enough';
+
+  @override
+  String get membershipSurveyExplore => 'I just wanted to explore the app';
+
+  @override
+  String get membershipSurveyNoSubscription => 'I don\'t like subscriptions';
+
+  @override
+  String get membershipSurveySeeOffer => 'See the offer';
+
+  @override
+  String get membershipSurveyNotNow => 'Not now';
+
+  @override
+  String get membershipOfferEyebrow => 'Still not sure?';
+
+  @override
+  String membershipOfferDiscount(int percent) {
+    return '$percent% OFF';
+  }
+
+  @override
+  String get membershipOfferInstead => 'Instead of';
+
+  @override
+  String get membershipOfferPerYearSuffix => '/year';
+
+  @override
+  String membershipOfferPersonal(String name) {
+    return 'A special price for you, $name';
+  }
+
+  @override
+  String get membershipOfferPersonalPlain => 'A special price for you';
+
+  @override
+  String get membershipOfferFeatureAll => 'All Premium features, ad-free';
+
+  @override
+  String get membershipOfferFeatureDaily =>
+      'Prayer, dhikr and Quran in one place';
+
+  @override
+  String get membershipOfferFeatureAi => 'Islamic AI and widgets included';
+
+  @override
+  String get membershipOfferCta => 'Get the One-Time Offer';
+
+  @override
+  String membershipOfferRenewal(String price) {
+    return '$price per year. Renews yearly at the same price. You can cancel anytime in Settings.';
+  }
+
+  @override
+  String get membershipOfferEndsIn => 'Offer ends in';
+
+  @override
+  String get membershipOfferExpired => 'This offer has expired.';
+
+  @override
+  String get membershipOfferLiveTitle => 'Your discount is waiting';
+
+  @override
+  String membershipOfferLiveBody(String price) {
+    return '$price a year. Tap before time runs out to pick up where you left off.';
+  }
+
+  @override
+  String membershipOfferLiveBadge(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get membershipOfferLiveRemaining => 'Time left';
+
+  @override
+  String get membershipOfferLiveExpired => 'Offer ended';
+
+  @override
+  String get membershipGateOfferStill => 'Your offer is still on';
 
   @override
   String get premiumYearlyPlanTitle => 'Yearly Premium';
