@@ -5096,7 +5096,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'صلِّ في وقتك، وداوم على ذكرك، واسأل عمّا يشغلك. آرين معك كل يوم، بلا إعلانات وبلا قفل.';
 
   @override
-  String get membershipGatePerYear => 'مرة في السنة';
+  String get membershipGatePerMonth => 'مرة في الشهر';
 
   @override
   String get membershipGateRenewal =>
@@ -5137,19 +5137,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipGateCta => 'ابدأ العضوية السنوية';
 
   @override
-  String membershipGateTrialBadge(int days) {
-    return 'أول $days أيام مجانًا';
-  }
+  String get membershipGateMonthlyCta => 'ابدأ العضوية الشهرية';
 
   @override
-  String membershipGateTrialCta(int days) {
-    return 'ابدأ تجربة مجانية لمدة $days أيام';
-  }
-
-  @override
-  String membershipGateTrialRenewal(int days, String price) {
-    return 'استخدم آرين مجانًا لمدة $days أيام. إذا لم تُلغِ قبل انتهاء التجربة، يُخصم $price سنويًا ويتجدد الدفع كل عام. يمكنك الإلغاء من الإعدادات متى شئت.';
-  }
+  String get membershipGateMonthlyRenewal =>
+      'يُدفع مرة في الشهر ويتجدد شهريًا. يمكنك الإلغاء من الإعدادات متى شئت.';
 
   @override
   String get membershipGateApple => 'الدفع مؤمّن عبر Apple.';
@@ -5186,11 +5178,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String membershipGatePerDay(String amount) {
     return '$amount فقط في اليوم';
-  }
-
-  @override
-  String membershipGatePerDayKurus(int kurus) {
-    return '$kurus قروش';
   }
 
   @override
@@ -5235,7 +5222,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipOfferInstead => 'بدلًا من';
 
   @override
-  String get membershipOfferPerYearSuffix => '/سنة';
+  String get membershipPerMonthSuffix => '/شهر';
 
   @override
   String membershipOfferPersonal(String name) {
@@ -5261,7 +5248,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String membershipOfferRenewal(String price) {
-    return '$price سنويًا. يتجدد كل عام بالسعر نفسه. يمكنك الإلغاء من الإعدادات متى شئت.';
+    return '$price شهريًا. يتجدد كل شهر بالسعر نفسه. يمكنك الإلغاء من الإعدادات متى شئت.';
   }
 
   @override
@@ -5275,7 +5262,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String membershipOfferLiveBody(String price) {
-    return '$price سنويًا. اضغط قبل انتهاء الوقت لتكمل من حيث توقفت.';
+    return '$price شهريًا. اضغط قبل انتهاء الوقت لتكمل من حيث توقفت.';
   }
 
   @override
@@ -5443,6 +5430,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumLegacyOwnedPrice => 'سعر الإطلاق ما زال ساريًا';
+
+  @override
+  String get premiumOwnedPrice => 'سعرك الحالي ما زال ساريًا';
 
   @override
   String get premiumFooterText1 =>

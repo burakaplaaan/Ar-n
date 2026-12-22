@@ -416,6 +416,10 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
     final hasLegacyPlan =
         isPremium == true && RevenueCatIds.isLegacyProductId(activeProductId);
     final canSwitchToYearly = hasMonthly && !hasLegacyPlan;
+    // Teklifle ya da fiyat değişmeden önce alanın ödediği tutar mağazanın
+    // güncel fiyatı değildir; ona güncel fiyat gösterilmez.
+    final hasMonthlyOffer = hasMonthly &&
+        _ownsAny(activeProductId, const [RevenueCatIds.monthlyOfferProductId]);
     final signedIn = ref.watch(authUserProvider).asData?.value != null;
 
     // Android/iOS'ta mağazadan gerçek fiyatlar kullanılır.
@@ -446,6 +450,8 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                 yearly: yearlyInfo,
               )
             : null;
+    // Deneme yalnızca mağaza kullanıcının uygun olduğunu doğruladıysa yazılır.
+    final yearlyHasTrial = yearlyInfo?.hasFreeTrial ?? false;
     final yearlyReady =
         yearlyPrice != null && _containsProduct(PremiumPage.yearlyProductId);
     final monthlyReady =
@@ -505,8 +511,10 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const _LaunchBadge(),
-                        const SizedBox(height: 18),
+                        if (yearlyHasTrial) ...[
+                          const _LaunchBadge(),
+                          const SizedBox(height: 18),
+                        ],
                         if (isPremium == null)
                           const Center(
                             child: Padding(
@@ -559,13 +567,19 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                             oldPrice: yearlyVsMonthlyOldPrice,
                             price: hasYearly && hasLegacyPlan
                                 ? l10n.premiumLegacyOwnedPrice
+                                : hasYearly
+                                ? l10n.premiumOwnedPrice
                                 : yearlyPrice ?? '—',
                             subline: yearlyReady
-                                ? (yearlyPerMonth.isNotEmpty
+                                ? (yearlyPerMonth.isNotEmpty && !hasYearly
                                     ? l10n.premiumYearlyPerMonth(yearlyPerMonth)
                                     : l10n.premiumYearlyPlanSubtitle)
                                 : l10n.premiumPlanComingSoon,
-                            footnote: yearlyReady ? l10n.premiumYearlyTrialNote : null,
+                            footnote: !yearlyReady
+                                ? null
+                                : yearlyHasTrial
+                                ? l10n.premiumYearlyTrialNote
+                                : l10n.membershipGateRenewal,
                             saveHint: yearlyReady && !hasYearly && !hasLegacyPlan
                                 ? l10n.premiumYearlySaveVsMonthly
                                 : null,
@@ -579,7 +593,9 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                                 !_loadingProducts,
                             buttonLabel: canSwitchToYearly
                                 ? l10n.premiumSwitchToYearly
-                                : l10n.premiumYearlyTrialCta,
+                                : yearlyHasTrial
+                                ? l10n.premiumYearlyTrialCta
+                                : l10n.membershipGateCta,
                             busy: _busyProductId == PremiumPage.yearlyProductId,
                             productReady: yearlyReady,
                             currentlyPremium: isPremium == true,
@@ -592,6 +608,8 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                             oldPrice: null,
                             price: hasMonthly && hasLegacyPlan
                                 ? l10n.premiumLegacyOwnedPrice
+                                : hasMonthlyOffer
+                                ? l10n.premiumOwnedPrice
                                 : monthlyPrice ?? '—',
                             subline: monthlyReady
                                 ? l10n.premiumMonthlyPlanSubtitle

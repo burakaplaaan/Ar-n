@@ -18,7 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../shared/widgets/arin_top_toast.dart';
 import 'membership_gate_page.dart';
 
-/// 15 dakikalık tek seferlik yıllık teklif. Satın alınırsa `true` ile kapanır.
+/// 15 dakikalık tek seferlik aylık teklif. Satın alınırsa `true` ile kapanır.
 class MembershipOfferPage extends ConsumerStatefulWidget {
   const MembershipOfferPage({
     required this.endsAt,
@@ -84,17 +84,25 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
   Future<void> _loadPrices() async {
     final service = ref.read(purchaseServiceProvider);
     final prices = await service.fetchStorePrices([
-      RevenueCatIds.yearlyOfferProductId,
-      RevenueCatIds.yearlyProductId,
+      RevenueCatIds.monthlyOfferProductId,
+      RevenueCatIds.monthlyProductId,
     ]);
     if (!mounted) return;
+    final offer = prices[RevenueCatIds.monthlyOfferProductId] ??
+        StorePriceInfo.maybeCatalogFallback(
+          RevenueCatIds.monthlyOfferProductId,
+        );
+    var regular = prices[RevenueCatIds.monthlyProductId];
+    // İki fiyat farklı para biriminde olamaz; biri mağazadan, diğeri
+    // katalogdan gelirse üstü çizili tutar ve yüzde anlamsız çıkar.
+    if (regular?.currencyCode != offer?.currencyCode) {
+      regular =
+          StorePriceInfo.maybeCatalogFallback(RevenueCatIds.monthlyProductId);
+    }
+    if (regular?.currencyCode != offer?.currencyCode) regular = null;
     setState(() {
-      _offer = prices[RevenueCatIds.yearlyOfferProductId] ??
-          StorePriceInfo.maybeCatalogFallback(
-            RevenueCatIds.yearlyOfferProductId,
-          );
-      _regular = prices[RevenueCatIds.yearlyProductId] ??
-          StorePriceInfo.maybeCatalogFallback(RevenueCatIds.yearlyProductId);
+      _offer = offer;
+      _regular = regular;
     });
   }
 
@@ -110,7 +118,7 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
         } catch (_) {}
       }
       final result = await ref.read(purchaseServiceProvider).purchase(
-            RevenueCatIds.yearlyOfferProductId,
+            RevenueCatIds.monthlyOfferProductId,
             l10n: l10n,
           );
       if (!mounted) return;
@@ -167,9 +175,8 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
           )
         : 30;
     final offerPrice = offer?.priceString ?? '—';
-    final monthly = offer == null || offer.price <= 0
-        ? null
-        : l10n.premiumYearlyPerMonth(offer.formatAmount(offer.price / 12));
+    final perDayLine =
+        offer == null ? null : MembershipGatePage.perDayLine(l10n, offer);
     final personal = widget.name.isEmpty
         ? l10n.membershipOfferPersonalPlain
         : l10n.membershipOfferPersonal(widget.name);
@@ -269,7 +276,7 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
                                     Colors.white.withValues(alpha: 0.55),
                               ),
                             ),
-                            TextSpan(text: l10n.membershipOfferPerYearSuffix),
+                            TextSpan(text: l10n.membershipPerMonthSuffix),
                           ],
                         ),
                         textAlign: TextAlign.center,
@@ -287,7 +294,7 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
                             ),
                           ),
                           TextSpan(
-                            text: l10n.membershipOfferPerYearSuffix,
+                            text: l10n.membershipPerMonthSuffix,
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -407,9 +414,9 @@ class _MembershipOfferPageState extends ConsumerState<MembershipOfferPage> {
                   ),
                 ),
               ),
-              if (monthly != null)
+              if (perDayLine != null)
                 Text(
-                  monthly,
+                  perDayLine,
                   style: AppTextStyles.labelMedium.copyWith(
                     color: Colors.white.withValues(alpha: 0.62),
                     fontWeight: FontWeight.w700,

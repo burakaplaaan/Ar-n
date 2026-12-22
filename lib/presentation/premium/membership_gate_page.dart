@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/analytics/arin_analytics.dart';
 import '../../core/firebase/firebase_bootstrap.dart';
+import '../../core/firebase/measurement_startup.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/profile_prefs_keys.dart';
@@ -36,15 +37,22 @@ class MembershipGatePage extends ConsumerStatefulWidget {
   static const privacyPolicyUrl = 'https://arinapp-7b136.web.app/privacy';
   static const termsOfUseUrl = 'https://arinapp-7b136.web.app/terms.html';
 
+  /// "Günde yalnızca 3,33 ₺". TRY dışı para birimlerinde "ayda bir kez".
+  static String perDayLine(AppLocalizations l10n, StorePriceInfo? monthly) {
+    final code = monthly?.currencyCode.toUpperCase();
+    if (monthly == null || monthly.price <= 0 || (code != 'TRY' && code != 'TL')) {
+      return l10n.membershipGatePerMonth;
+    }
+    return l10n.membershipGatePerDay(monthly.formatAmount(monthly.price / 30));
+  }
+
   @override
   ConsumerState<MembershipGatePage> createState() => _MembershipGatePageState();
 }
 
 class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     with WidgetsBindingObserver {
-  static const _compareTry = '999,99 ₺';
-
-  StorePriceInfo? _yearly;
+  StorePriceInfo? _monthly;
   bool _busy = false;
   bool _entering = false;
   bool _offerOpen = false;
@@ -58,6 +66,7 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_startMeasurement());
       unawaited(_loadPrice());
       unawaited(_resumeOfferIfActive());
     });
@@ -73,6 +82,21 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     _offerTicker?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  Future<void> _startMeasurement() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    // Bu oturumda verilecek yeni cevapla karışmasın diye baştan okunur.
+    final unsent = unsentMembershipSurveyAnswer(prefs);
+    unawaited(ArinAnalytics.log('membership_gate_view'));
+    await startMembershipGateMeasurement();
+    if (unsent == null || !ArinAnalytics.isEnabled) return;
+    await ArinAnalytics.log('membership_offer_survey', {
+      'answer': unsent,
+      'see_offer': MembershipOffer.wasStarted(prefs) ? 1 : 0,
+      'late': 1,
+    });
+    await prefs.setBool(kMembershipOfferSurveySentKey, true);
   }
 
   void _refreshOfferLeft() {
@@ -127,6 +151,10 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     final answer = result.answer;
     if (answer != null) {
       await prefs.setString(kMembershipOfferSurveyAnswerKey, answer.id);
+      await prefs.setBool(
+        kMembershipOfferSurveySentKey,
+        ArinAnalytics.isEnabled,
+      );
     }
     unawaited(
       ArinAnalytics.log('membership_offer_survey', {
@@ -144,19 +172,19 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     final startedAt = MembershipOffer.startedAt(prefs) ?? DateTime.now();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    const fallbackPrice = '174,99 ₺';
+    const fallbackPrice = '69,99 ₺';
     var price = fallbackPrice;
     var percent = 30;
     try {
       final prices = await ref.read(purchaseServiceProvider).fetchStorePrices([
-        RevenueCatIds.yearlyOfferProductId,
-        RevenueCatIds.yearlyProductId,
+        RevenueCatIds.monthlyOfferProductId,
+        RevenueCatIds.monthlyProductId,
       ]);
-      final offer = prices[RevenueCatIds.yearlyOfferProductId];
-      final regular = prices[RevenueCatIds.yearlyProductId] ?? _yearly;
+      final offer = prices[RevenueCatIds.monthlyOfferProductId];
+      final regular = prices[RevenueCatIds.monthlyProductId] ?? _monthly;
       if (offer != null) {
         price = offer.priceString;
-        if (regular != null) {
+        if (regular != null && regular.currencyCode == offer.currencyCode) {
           final p = MembershipOffer.discountPercent(
             regular: regular.price,
             offer: offer.price,
@@ -203,18 +231,19 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
   Future<void> _loadPrice() async {
     final service = ref.read(purchaseServiceProvider);
     final prices = await service.fetchStorePrices([
-      RevenueCatIds.yearlyProductId,
+      RevenueCatIds.monthlyProductId,
     ]);
-    final info = prices[RevenueCatIds.yearlyProductId] ??
-        StorePriceInfo.maybeCatalogFallback(RevenueCatIds.yearlyProductId);
+    final info = prices[RevenueCatIds.monthlyProductId] ??
+        StorePriceInfo.maybeCatalogFallback(RevenueCatIds.monthlyProductId);
     if (!mounted) return;
-    setState(() => _yearly = info);
+    setState(() => _monthly = info);
   }
 
   Future<void> _purchase() async {
     if (_busy || _entering) return;
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
+    unawaited(ArinAnalytics.log('membership_gate_purchase_tap'));
     try {
       final user = isFirebaseReady ? FirebaseAuth.instance.currentUser : null;
       if (user != null) {
@@ -223,9 +252,18 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
         } catch (_) {}
       }
       final result = await ref.read(purchaseServiceProvider).purchase(
-            RevenueCatIds.yearlyProductId,
+            RevenueCatIds.monthlyProductId,
             l10n: l10n,
           );
+      unawaited(
+        ArinAnalytics.log('membership_gate_purchase_result', {
+          'result': result.isSuccess
+              ? 'success'
+              : result.isCancelled
+                  ? 'cancelled'
+                  : 'error',
+        }),
+      );
       if (!mounted) return;
       if (result.isSuccess) {
         await _enterApp();
@@ -336,15 +374,9 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
     final storeLine = !kIsWeb && Platform.isAndroid
         ? l10n.membershipGateGoogle
         : l10n.membershipGateApple;
-    final yearly = _yearly;
-    final priceLabel = yearly?.priceString ?? '—';
-    final showCompare = yearly == null ||
-        yearly.currencyCode.toUpperCase() == 'TRY' ||
-        yearly.currencyCode.toUpperCase() == 'TL';
-    // Deneme yalnızca mağaza kullanıcının uygun olduğunu doğruladıysa gösterilir.
-    final trialDays =
-        yearly != null && yearly.hasFreeTrial ? yearly.freeTrialDays : null;
-    final perDayLine = _perDayLine(l10n, yearly);
+    final monthly = _monthly;
+    final priceLabel = monthly?.priceString ?? '—';
+    final perDayLine = MembershipGatePage.perDayLine(l10n, monthly);
     const features = <String Function(AppLocalizations)>[
       _prayer,
       _zikir,
@@ -451,43 +483,22 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
                                   ),
                                 ),
                               const SizedBox(height: 10),
-                              if (trialDays != null) ...[
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.emeraldLight,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 6,
-                                    ),
-                                    child: Text(
-                                      l10n.membershipGateTrialBadge(trialDays),
-                                      style: AppTextStyles.labelLarge.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
+                              Text.rich(
+                                TextSpan(
+                                  text: priceLabel,
+                                  children: [
+                                    TextSpan(
+                                      text: l10n.membershipPerMonthSuffix,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0,
+                                        color: Colors.white
+                                            .withValues(alpha: 0.7),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                const SizedBox(height: 8),
-                              ],
-                              if (showCompare)
-                                Text(
-                                  _compareTry,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.42),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: TextDecoration.lineThrough,
-                                    decorationColor:
-                                        Colors.white.withValues(alpha: 0.42),
-                                  ),
-                                ),
-                              const SizedBox(height: 4),
-                              Text(
-                                priceLabel,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -519,12 +530,7 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                trialDays != null
-                                    ? l10n.membershipGateTrialRenewal(
-                                        trialDays,
-                                        priceLabel,
-                                      )
-                                    : l10n.membershipGateRenewal,
+                                l10n.membershipGateMonthlyRenewal,
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.bodyMedium.copyWith(
                                   color: Colors.white.withValues(alpha: 0.55),
@@ -570,9 +576,7 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
                         children: [
                           Flexible(
                             child: Text(
-                              trialDays != null
-                                  ? l10n.membershipGateTrialCta(trialDays)
-                                  : l10n.membershipGateCta,
+                              l10n.membershipGateMonthlyCta,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -651,19 +655,6 @@ class _MembershipGatePageState extends ConsumerState<MembershipGatePage>
         ),
       ),
     );
-  }
-
-  /// "Günde yalnızca 68 kuruş". TRY dışı para birimlerinde "yılda bir kez".
-  static String _perDayLine(AppLocalizations l10n, StorePriceInfo? yearly) {
-    if (yearly == null || yearly.price <= 0) return l10n.membershipGatePerYear;
-    final code = yearly.currencyCode.toUpperCase();
-    if (code != 'TRY' && code != 'TL') return l10n.membershipGatePerYear;
-    final perDay = yearly.price / 365;
-    if (perDay >= 1) {
-      return l10n.membershipGatePerDay(yearly.formatAmount(perDay));
-    }
-    final kurus = (perDay * 100).floor();
-    return l10n.membershipGatePerDay(l10n.membershipGatePerDayKurus(kurus));
   }
 
   static String _clock(Duration d) {

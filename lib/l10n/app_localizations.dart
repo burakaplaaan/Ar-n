@@ -8923,11 +8923,11 @@ abstract class AppLocalizations {
   /// **'Namazını vaktinde kıl, zikrini aksatma, aklına takılanı sor. Arın her gün yanında; reklamsız ve kilitsiz.'**
   String get membershipGateBody;
 
-  /// No description provided for @membershipGatePerYear.
+  /// No description provided for @membershipGatePerMonth.
   ///
   /// In tr, this message translates to:
-  /// **'yılda bir kez'**
-  String get membershipGatePerYear;
+  /// **'ayda bir kez'**
+  String get membershipGatePerMonth;
 
   /// No description provided for @membershipGateRenewal.
   ///
@@ -9001,23 +9001,17 @@ abstract class AppLocalizations {
   /// **'Yıllık üyeliği başlat'**
   String get membershipGateCta;
 
-  /// No description provided for @membershipGateTrialBadge.
+  /// No description provided for @membershipGateMonthlyCta.
   ///
   /// In tr, this message translates to:
-  /// **'İlk {days} gün ücretsiz'**
-  String membershipGateTrialBadge(int days);
+  /// **'Aylık üyeliği başlat'**
+  String get membershipGateMonthlyCta;
 
-  /// No description provided for @membershipGateTrialCta.
+  /// No description provided for @membershipGateMonthlyRenewal.
   ///
   /// In tr, this message translates to:
-  /// **'{days} gün ücretsiz başla'**
-  String membershipGateTrialCta(int days);
-
-  /// No description provided for @membershipGateTrialRenewal.
-  ///
-  /// In tr, this message translates to:
-  /// **'{days} gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık {price} tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
-  String membershipGateTrialRenewal(int days, String price);
+  /// **'Ödeme ayda bir kez alınır ve her ay yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
+  String get membershipGateMonthlyRenewal;
 
   /// No description provided for @membershipGateApple.
   ///
@@ -9078,12 +9072,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Günde yalnızca {amount}'**
   String membershipGatePerDay(String amount);
-
-  /// No description provided for @membershipGatePerDayKurus.
-  ///
-  /// In tr, this message translates to:
-  /// **'{kurus} kuruş'**
-  String membershipGatePerDayKurus(int kurus);
 
   /// No description provided for @membershipSurveyTitle.
   ///
@@ -9163,11 +9151,11 @@ abstract class AppLocalizations {
   /// **'Yerine'**
   String get membershipOfferInstead;
 
-  /// No description provided for @membershipOfferPerYearSuffix.
+  /// No description provided for @membershipPerMonthSuffix.
   ///
   /// In tr, this message translates to:
-  /// **'/yıl'**
-  String get membershipOfferPerYearSuffix;
+  /// **'/ay'**
+  String get membershipPerMonthSuffix;
 
   /// No description provided for @membershipOfferPersonal.
   ///
@@ -9208,7 +9196,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipOfferRenewal.
   ///
   /// In tr, this message translates to:
-  /// **'Yıllık {price}. Ödeme her yıl aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
+  /// **'Aylık {price}. Ödeme her ay aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.'**
   String membershipOfferRenewal(String price);
 
   /// No description provided for @membershipOfferEndsIn.
@@ -9232,7 +9220,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipOfferLiveBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yıllık {price}. Süre dolmadan dokun, kaldığın yerden devam et.'**
+  /// **'Aylık {price}. Süre dolmadan dokun, kaldığın yerden devam et.'**
   String membershipOfferLiveBody(String price);
 
   /// No description provided for @membershipOfferLiveBadge.
@@ -9552,6 +9540,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Lansman fiyatın geçerli'**
   String get premiumLegacyOwnedPrice;
+
+  /// No description provided for @premiumOwnedPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut fiyatın geçerli'**
+  String get premiumOwnedPrice;
 
   /// No description provided for @premiumFooterText1.
   ///

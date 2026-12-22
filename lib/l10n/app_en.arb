@@ -2371,7 +2371,7 @@
   },
   "membershipGateGreetingPlain": "Hello,",
   "membershipGateBody": "Pray on time, keep up your dhikr, ask what's on your mind. Arın is with you every day, ad-free and fully unlocked.",
-  "membershipGatePerYear": "once a year",
+  "membershipGatePerMonth": "once a month",
   "membershipGateRenewal": "Charged once a year and renews yearly. You can cancel anytime in Settings.",
   "membershipGateIncludes": "What Premium unlocks",
   "membershipGateFeaturePrayer": "Prayer times and qibla",
@@ -2384,33 +2384,8 @@
   "membershipGateFeatureWidgets": "Home and lock screen widgets",
   "membershipGateFeatureAds": "Ad-free use",
   "membershipGateCta": "Start yearly membership",
-  "membershipGateTrialBadge": "First {days} days free",
-  "@membershipGateTrialBadge": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialCta": "Start {days}-day free trial",
-  "@membershipGateTrialCta": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialRenewal": "Use Arın free for {days} days. If you don't cancel before the trial ends, {price} is charged yearly and renews each year. You can cancel anytime in Settings.",
-  "@membershipGateTrialRenewal": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
+  "membershipGateMonthlyCta": "Start monthly membership",
+  "membershipGateMonthlyRenewal": "Charged once a month and renews monthly. You can cancel anytime in Settings.",
   "membershipGateApple": "Payment is secured by Apple.",
   "membershipGateGoogle": "Payment is secured by Google Play.",
   "membershipGateTerms": "Terms",
@@ -2421,7 +2396,6 @@
   "membershipGateBenefitGrowth": "Willpower tracking, Prayer Circle and Knowledge Duel",
   "membershipGateBenefitAds": "Home screen widgets, ad-free and unlocked",
   "membershipGatePerDay": "Only {amount} a day",
-  "membershipGatePerDayKurus": "{kurus} kuruş",
   "membershipSurveyTitle": "Why did you decide not to go Premium yet?",
   "membershipSurveySubtitle": "Your answer helps us make Arın better.",
   "membershipSurveyPrice": "The price doesn't work for me right now",
@@ -2435,18 +2409,18 @@
   "membershipOfferEyebrow": "Still not sure?",
   "membershipOfferDiscount": "{percent}% OFF",
   "membershipOfferInstead": "Instead of",
-  "membershipOfferPerYearSuffix": "/year",
+  "membershipPerMonthSuffix": "/month",
   "membershipOfferPersonal": "A special price for you, {name}",
   "membershipOfferPersonalPlain": "A special price for you",
   "membershipOfferFeatureAll": "All Premium features, ad-free",
   "membershipOfferFeatureDaily": "Prayer, dhikr and Quran in one place",
   "membershipOfferFeatureAi": "Islamic AI and widgets included",
   "membershipOfferCta": "Get the One-Time Offer",
-  "membershipOfferRenewal": "{price} per year. Renews yearly at the same price. You can cancel anytime in Settings.",
+  "membershipOfferRenewal": "{price} per month. Renews monthly at the same price. You can cancel anytime in Settings.",
   "membershipOfferEndsIn": "Offer ends in",
   "membershipOfferExpired": "This offer has expired.",
   "membershipOfferLiveTitle": "Your discount is waiting",
-  "membershipOfferLiveBody": "{price} a year. Tap before time runs out to pick up where you left off.",
+  "membershipOfferLiveBody": "{price} a month. Tap before time runs out to pick up where you left off.",
   "membershipOfferLiveBadge": "{percent}%",
   "membershipOfferLiveRemaining": "Time left",
   "membershipOfferLiveExpired": "Offer ended",
@@ -2507,6 +2481,7 @@
   "premiumCompareContestPremium": "Unlimited",
   "premiumGrandfatherNotice": "Your current Premium plan keeps the same price. New prices apply only to new subscriptions.",
   "premiumLegacyOwnedPrice": "Your launch price still applies",
+  "premiumOwnedPrice": "Your current price still applies",
   "premiumFooterText1": "New prices apply only to new subscriptions. Existing subscribers keep their current price. The subscription is managed through your store account and can be canceled at any time.",
   "premiumFooterText2": "The subscription renews automatically unless canceled at least 24 hours before the end of the period. The renewal fee is charged to your store account 24 hours before the end of the period. You can manage your subscriptions in App Store/Play account settings.",
   "premiumLaunchBadge": "3 DAYS FREE",

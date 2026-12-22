@@ -276,7 +276,10 @@ class PurchaseService {
 
     try {
       final result = await Purchases.purchase(
-        PurchaseParams.storeProduct(product),
+        PurchaseParams.storeProduct(
+          product,
+          productChangeInfo: await _playProductChange(productId),
+        ),
       );
       var active = _hasPremium(result.customerInfo);
       if (!active) {
@@ -306,6 +309,30 @@ class PurchaseService {
       return PurchaseOutcome.error(userFacingErrorMessage(l10n));
     } catch (e) {
       return PurchaseOutcome.error(userFacingErrorMessage(l10n));
+    }
+  }
+
+  /// Play'de aylıktan yıllığa geçiş: yeni ücret hemen alınır, eski abonelik
+  /// biter ve kalan günler yeni döneme eklenir. iOS bunu abonelik grubuyla
+  /// kendisi yapar.
+  Future<StoreProductChangeInfo?> _playProductChange(String productId) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final info = await Purchases.getCustomerInfo();
+      final active = info.entitlements.active[RevenueCatIds.premiumEntitlement];
+      if (active == null || active.store != Store.playStore) return null;
+      final old = RevenueCatIds.subscriptionToReplace(
+        activeProductId: active.productIdentifier,
+        newProductId: productId,
+      );
+      if (old == null) return null;
+      return StoreProductChangeInfo(
+        old,
+        replacementMode: StoreReplacementMode.chargeFullPrice,
+      );
+    } catch (e) {
+      debugPrint('[PurchaseService] product change lookup failed: $e');
+      return null;
     }
   }
 

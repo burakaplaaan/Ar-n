@@ -607,8 +607,12 @@ class _ArinShellState extends State<ArinShell> {
         );
 
         final pendingAssistant = ref.watch(assistantReturnToolProvider);
+        // Tanınmayan bir bağlantı gelince go_router hata sayfasına geçerken rota
+        // listesi bir an boş kalır; canPop() boş listede "No element" ile çöker.
+        final router = GoRouter.of(context);
         final allowInteractivePop =
-            GoRouter.of(context).canPop() &&
+            router.routerDelegate.currentConfiguration.isNotEmpty &&
+            router.canPop() &&
             !onInspireView &&
             !tourActive &&
             (pendingAssistant == null || pendingAssistant.isEmpty);

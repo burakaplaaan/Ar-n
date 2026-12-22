@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
 
-/// main() içinde bir kez çağrılır. Başarısızsa [isFirebaseReady] false kalır.
+/// Başarısızsa false kalır.
 bool isFirebaseReady = false;
+
+Future<void>? _bootstrapInFlight;
 
 /// Yalnızca [kDebugMode] build'lerde kullanılır. Firebase Console → App Check →
 /// Manage debug tokens listesine eklenmiş olmalıdır. Release/profile asla
@@ -17,7 +19,16 @@ bool isFirebaseReady = false;
 const String _kDefaultAppCheckDebugToken =
     '8f3c2a91-6e4b-4d7a-9c1e-5b8a0f2d6e73';
 
-Future<void> bootstrapFirebase() async {
+/// Açılışta, üyelik kapısında ya da kurulum bitince çağrılır. Aynı anda gelen
+/// çağrılar tek başlatmayı paylaşır; başarısız olursa sonraki çağrı yeniden
+/// dener.
+Future<void> bootstrapFirebase() {
+  if (isFirebaseReady) return Future<void>.value();
+  return _bootstrapInFlight ??=
+      _bootstrapFirebase().whenComplete(() => _bootstrapInFlight = null);
+}
+
+Future<void> _bootstrapFirebase() async {
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,

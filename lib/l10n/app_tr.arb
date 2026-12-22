@@ -2371,7 +2371,7 @@
   },
   "membershipGateGreetingPlain": "Selam,",
   "membershipGateBody": "Namazını vaktinde kıl, zikrini aksatma, aklına takılanı sor. Arın her gün yanında; reklamsız ve kilitsiz.",
-  "membershipGatePerYear": "yılda bir kez",
+  "membershipGatePerMonth": "ayda bir kez",
   "membershipGateRenewal": "Ödeme yılda bir kez alınır ve her yıl yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
   "membershipGateIncludes": "Premium ile açılanlar",
   "membershipGateFeaturePrayer": "Namaz vakitleri ve kıble",
@@ -2384,33 +2384,8 @@
   "membershipGateFeatureWidgets": "Ana ekran ve kilit ekranı widget'ları",
   "membershipGateFeatureAds": "Reklamsız kullanım",
   "membershipGateCta": "Yıllık üyeliği başlat",
-  "membershipGateTrialBadge": "İlk {days} gün ücretsiz",
-  "@membershipGateTrialBadge": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialCta": "{days} gün ücretsiz başla",
-  "@membershipGateTrialCta": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialRenewal": "{days} gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık {price} tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
-  "@membershipGateTrialRenewal": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
+  "membershipGateMonthlyCta": "Aylık üyeliği başlat",
+  "membershipGateMonthlyRenewal": "Ödeme ayda bir kez alınır ve her ay yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
   "membershipGateApple": "Ödeme Apple güvencesinde.",
   "membershipGateGoogle": "Ödeme Google Play güvencesinde.",
   "membershipGateTerms": "Şartlar",
@@ -2425,14 +2400,6 @@
     "placeholders": {
       "amount": {
         "type": "String"
-      }
-    }
-  },
-  "membershipGatePerDayKurus": "{kurus} kuruş",
-  "@membershipGatePerDayKurus": {
-    "placeholders": {
-      "kurus": {
-        "type": "int"
       }
     }
   },
@@ -2456,7 +2423,7 @@
     }
   },
   "membershipOfferInstead": "Yerine",
-  "membershipOfferPerYearSuffix": "/yıl",
+  "membershipPerMonthSuffix": "/ay",
   "membershipOfferPersonal": "Sana özel fiyat, {name}",
   "@membershipOfferPersonal": {
     "placeholders": {
@@ -2470,7 +2437,7 @@
   "membershipOfferFeatureDaily": "Namaz, zikir ve Kur'an tek yerde",
   "membershipOfferFeatureAi": "İslami yapay zeka ve widget'lar dahil",
   "membershipOfferCta": "Tek Seferlik Teklifi Al",
-  "membershipOfferRenewal": "Yıllık {price}. Ödeme her yıl aynı fiyattan yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
+  "membershipOfferRenewal": "Aylık {price}. Ödeme her ay aynı fiyattan yenilenir. İstediğin zaman Ayarlar'dan iptal edebilirsin.",
   "@membershipOfferRenewal": {
     "placeholders": {
       "price": {
@@ -2481,7 +2448,7 @@
   "membershipOfferEndsIn": "Teklif bitişine",
   "membershipOfferExpired": "Teklifin süresi doldu.",
   "membershipOfferLiveTitle": "İndirimin seni bekliyor",
-  "membershipOfferLiveBody": "Yıllık {price}. Süre dolmadan dokun, kaldığın yerden devam et.",
+  "membershipOfferLiveBody": "Aylık {price}. Süre dolmadan dokun, kaldığın yerden devam et.",
   "@membershipOfferLiveBody": {
     "placeholders": {
       "price": {
@@ -2556,6 +2523,7 @@
   "premiumCompareContestPremium": "Sınırsız",
   "premiumGrandfatherNotice": "Mevcut Premium planın aynı fiyattan devam eder. Yeni fiyatlar yalnızca yeni abonelikler içindir.",
   "premiumLegacyOwnedPrice": "Lansman fiyatın geçerli",
+  "premiumOwnedPrice": "Mevcut fiyatın geçerli",
   "premiumFooterText1": "Yeni fiyatlar yalnızca yeni abonelikler içindir. Mevcut abonelerin fiyatı değişmez. Abonelik mağaza hesabın üzerinden yönetilir ve istediğin zaman iptal edilebilir.",
   "premiumFooterText2": "Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Yenileme ücreti dönem bitimine 24 saat kala mağaza hesabından tahsil edilir. Aboneliklerini App Store/Play hesap ayarlarından yönetebilirsin.",
   "premiumLaunchBadge": "3 GÜN ÜCRETSİZ",

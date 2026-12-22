@@ -2371,7 +2371,7 @@
   },
   "membershipGateGreetingPlain": "سلام،",
   "membershipGateBody": "صلِّ في وقتك، وداوم على ذكرك، واسأل عمّا يشغلك. آرين معك كل يوم، بلا إعلانات وبلا قفل.",
-  "membershipGatePerYear": "مرة في السنة",
+  "membershipGatePerMonth": "مرة في الشهر",
   "membershipGateRenewal": "يُدفع مرة في السنة ويتجدد سنويًا. يمكنك الإلغاء من الإعدادات متى شئت.",
   "membershipGateIncludes": "ما يفتحه بريميوم",
   "membershipGateFeaturePrayer": "مواقيت الصلاة والقبلة",
@@ -2384,33 +2384,8 @@
   "membershipGateFeatureWidgets": "أدوات الشاشة الرئيسية وشاشة القفل",
   "membershipGateFeatureAds": "استخدام بلا إعلانات",
   "membershipGateCta": "ابدأ العضوية السنوية",
-  "membershipGateTrialBadge": "أول {days} أيام مجانًا",
-  "@membershipGateTrialBadge": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialCta": "ابدأ تجربة مجانية لمدة {days} أيام",
-  "@membershipGateTrialCta": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "membershipGateTrialRenewal": "استخدم آرين مجانًا لمدة {days} أيام. إذا لم تُلغِ قبل انتهاء التجربة، يُخصم {price} سنويًا ويتجدد الدفع كل عام. يمكنك الإلغاء من الإعدادات متى شئت.",
-  "@membershipGateTrialRenewal": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
+  "membershipGateMonthlyCta": "ابدأ العضوية الشهرية",
+  "membershipGateMonthlyRenewal": "يُدفع مرة في الشهر ويتجدد شهريًا. يمكنك الإلغاء من الإعدادات متى شئت.",
   "membershipGateApple": "الدفع مؤمّن عبر Apple.",
   "membershipGateGoogle": "الدفع مؤمّن عبر Google Play.",
   "membershipGateTerms": "الشروط",
@@ -2421,7 +2396,6 @@
   "membershipGateBenefitGrowth": "متابعة الإرادة وحلقة الدعاء ومباراة المعرفة",
   "membershipGateBenefitAds": "أدوات الشاشة الرئيسية، بلا إعلانات وبلا قفل",
   "membershipGatePerDay": "{amount} فقط في اليوم",
-  "membershipGatePerDayKurus": "{kurus} قروش",
   "membershipSurveyTitle": "لماذا قررت ألا تنتقل إلى بريميوم بعد؟",
   "membershipSurveySubtitle": "إجابتك تساعدنا على تحسين آرين.",
   "membershipSurveyPrice": "السعر لا يناسبني حاليًا",
@@ -2435,18 +2409,18 @@
   "membershipOfferEyebrow": "ما زلت مترددًا؟",
   "membershipOfferDiscount": "خصم {percent}٪",
   "membershipOfferInstead": "بدلًا من",
-  "membershipOfferPerYearSuffix": "/سنة",
+  "membershipPerMonthSuffix": "/شهر",
   "membershipOfferPersonal": "سعر خاص لك يا {name}",
   "membershipOfferPersonalPlain": "سعر خاص لك",
   "membershipOfferFeatureAll": "كل مزايا بريميوم بلا إعلانات",
   "membershipOfferFeatureDaily": "الصلاة والذكر والقرآن في مكان واحد",
   "membershipOfferFeatureAi": "الذكاء الاصطناعي الإسلامي والأدوات مشمولة",
   "membershipOfferCta": "احصل على العرض لمرة واحدة",
-  "membershipOfferRenewal": "{price} سنويًا. يتجدد كل عام بالسعر نفسه. يمكنك الإلغاء من الإعدادات متى شئت.",
+  "membershipOfferRenewal": "{price} شهريًا. يتجدد كل شهر بالسعر نفسه. يمكنك الإلغاء من الإعدادات متى شئت.",
   "membershipOfferEndsIn": "ينتهي العرض بعد",
   "membershipOfferExpired": "انتهت صلاحية هذا العرض.",
   "membershipOfferLiveTitle": "خصمك بانتظارك",
-  "membershipOfferLiveBody": "{price} سنويًا. اضغط قبل انتهاء الوقت لتكمل من حيث توقفت.",
+  "membershipOfferLiveBody": "{price} شهريًا. اضغط قبل انتهاء الوقت لتكمل من حيث توقفت.",
   "membershipOfferLiveBadge": "{percent}٪",
   "membershipOfferLiveRemaining": "الوقت المتبقي",
   "membershipOfferLiveExpired": "انتهى العرض",
@@ -2507,6 +2481,7 @@
   "premiumCompareContestPremium": "غير محدود",
   "premiumGrandfatherNotice": "تبقى خطة Premium الحالية بنفس السعر. الأسعار الجديدة تنطبق فقط على الاشتراكات الجديدة.",
   "premiumLegacyOwnedPrice": "سعر الإطلاق ما زال ساريًا",
+  "premiumOwnedPrice": "سعرك الحالي ما زال ساريًا",
   "premiumFooterText1": "الأسعار الجديدة تنطبق فقط على الاشتراكات الجديدة. يبقى سعر المشتركين الحاليين كما هو. تتم إدارة الاشتراك من خلال حساب المتجر ويمكن إلغاؤه في أي وقت.",
   "premiumFooterText2": "يتم تجديد الاشتراك تلقائيًا ما لم يتم إلغاؤه قبل 24 ساعة على الأقل من نهاية الفترة. يتم خصم رسوم التجديد من حساب المتجر الخاص بك قبل 24 ساعة من نهاية الفترة. يمكنك إدارة اشتراكاتك في إعدادات حساب App Store/Play.",
   "premiumLaunchBadge": "3 أيام مجانًا",

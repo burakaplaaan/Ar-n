@@ -5,7 +5,8 @@ import 'revenuecat_ids.dart';
 /// satın alma her zaman Play/RevenueCat ürününe bağlı kalır.
 abstract final class PremiumCatalog {
   static const double monthlyTry = 99.99;
-  static const double yearlyTry = 249.99;
+  static const double monthlyOfferTry = 69.99;
+  static const double yearlyTry = 499.99;
   static const double yearlyOfferTry = 174.99;
   static const double lifetimeTry = 1299.99;
   static const String currencyCode = 'TRY';
@@ -18,6 +19,7 @@ abstract final class PremiumCatalog {
     final base = baseId(productId);
     return switch (base) {
       RevenueCatIds.monthlyProductId => monthlyTry,
+      RevenueCatIds.monthlyOfferProductId => monthlyOfferTry,
       RevenueCatIds.yearlyProductId => yearlyTry,
       RevenueCatIds.yearlyOfferProductId => yearlyOfferTry,
       RevenueCatIds.lifetimeProductId => lifetimeTry,
@@ -28,7 +30,8 @@ abstract final class PremiumCatalog {
   static List<String> storeQueryIds(String productId, {required bool android}) {
     final base = baseId(productId);
     if (!android) return [base];
-    if (base == RevenueCatIds.monthlyProductId) {
+    if (base == RevenueCatIds.monthlyProductId ||
+        base == RevenueCatIds.monthlyOfferProductId) {
       return [base, '$base:$androidMonthlyBasePlanId'];
     }
     if (base == RevenueCatIds.yearlyProductId ||
@@ -59,7 +62,7 @@ abstract final class PremiumCatalog {
       sellToNewCustomers: true,
       keepForExistingRenewals: true,
       changeExistingPrice: false,
-      freeTrialDays: 3,
+      freeTrialDays: 0,
     ),
     PremiumStoreListing(
       productId: RevenueCatIds.lifetimeProductId,

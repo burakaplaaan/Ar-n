@@ -19,14 +19,18 @@ abstract final class RevenueCatIds {
 
   // ─── Product IDs ─────────────────────────────────────────────────────────
   /// Yeni fiyatlandırma — iOS StoreKit ve Android Play ile aynı SKU'lar
-  /// (aylık 99,99 ₺ / yıllık 249,99 ₺ + 3 gün deneme / ömür boyu 1.299,99 ₺).
+  /// (aylık 99,99 ₺ / yıllık 499,99 ₺ / ömür boyu 1.299,99 ₺).
   /// Eski lansman SKU'ları satılmaz; mevcut aboneler o fiyattan devam eder.
   static const String monthlyProductId = 'arin_premium_monthly';
   static const String yearlyProductId = 'arin_premium_yearly';
   static const String lifetimeProductId = 'arin_premium_lifetime';
 
-  /// Ödeme ekranından vazgeçene bir kez gösterilen indirimli yıllık ürün
-  /// (174,99 ₺/yıl, her yıl aynı fiyattan yenilenir). Aynı `premium` grubunda.
+  /// Ödeme ekranından vazgeçene bir kez gösterilen indirimli aylık ürün
+  /// (69,99 ₺/ay, her ay aynı fiyattan yenilenir). Aynı `premium` grubunda.
+  static const String monthlyOfferProductId = 'arin_premium_monthly_offer';
+
+  /// 1.1.21–1.1.22'deki indirimli yıllık teklif (174,99 ₺/yıl). Artık
+  /// satılmaz; alanlar aynı fiyattan yenilenir, sahiplik tespiti için durur.
   static const String yearlyOfferProductId = 'arin_premium_yearly_offer';
 
   /// Eski lansman ürünleri — yalnızca sahiplik tespiti için.
@@ -35,6 +39,7 @@ abstract final class RevenueCatIds {
 
   static const List<String> allMonthlyProductIds = [
     monthlyProductId,
+    monthlyOfferProductId,
     legacyMonthlyProductId,
   ];
 
@@ -51,8 +56,8 @@ abstract final class RevenueCatIds {
   /// Uygulama yalnızca bunları satar. Lansman SKU'ları satışa kapalıdır.
   static const List<String> sellableProductIds = [
     monthlyProductId,
+    monthlyOfferProductId,
     yearlyProductId,
-    yearlyOfferProductId,
     lifetimeProductId,
   ];
 
@@ -73,6 +78,23 @@ abstract final class RevenueCatIds {
 
   static bool isSellableProductId(String productId) {
     return sellableProductIds.contains(baseProductId(productId));
+  }
+
+  /// [newProductId] alınırken yerine geçilecek mevcut abonelik; yoksa null.
+  /// Google Play'de bildirilmezse eski abonelik de sürer ve iki ücret çekilir.
+  static String? subscriptionToReplace({
+    required String? activeProductId,
+    required String newProductId,
+  }) {
+    if (activeProductId == null) return null;
+    const subscriptions = [...allMonthlyProductIds, ...allYearlyProductIds];
+    final active = baseProductId(activeProductId);
+    final next = baseProductId(newProductId);
+    if (active == next) return null;
+    if (!subscriptions.contains(active) || !subscriptions.contains(next)) {
+      return null;
+    }
+    return active;
   }
 
   static bool isSupportProductId(String productId) {

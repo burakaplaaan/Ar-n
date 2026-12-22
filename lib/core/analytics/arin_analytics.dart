@@ -9,6 +9,8 @@
 //  - `setAnalyticsCollectionEnabled` Firebase'in default'u; ileride ayarlar
 //    ekranından opt-out toggle'ı eklenirse buradan kapatılır.
 
+import 'dart:collection';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 
@@ -24,9 +26,19 @@ abstract final class ArinAnalytics {
   static FirebaseAnalyticsObserver? _observer;
 
   /// Firebase init edildikten sonra [enable] ile ayakta tutulur. [enable]
-  /// çağrılmazsa tüm [log*] metotları no-op olur — Firebase yokken çağrı
-  /// hatası vermez.
+  /// çağrılmadan gelen [log] olayları [_pending] kuyruğunda bekler — Firebase
+  /// yokken çağrı hatası vermez.
   static bool _enabled = false;
+
+  static bool get isEnabled => _enabled;
+
+  /// Ölçüm açılmadan (kurulum adımları, üyelik kapısının ilk anları) yazılan
+  /// olaylar. [enable] tamamlanınca sırayla gönderilir. Yalnızca bellektedir.
+  static final Queue<(String, Map<String, Object>?)> _pending = Queue();
+  static const int _maxPending = 60;
+
+  static Future<void> Function(String name, Map<String, Object>? params)?
+      _debugSink;
 
   /// Router observer (go_router'a geçilecek). Firebase hazır değilse null
   /// döner → app.dart içinde [observer] null ise observer listesine eklenmez.
@@ -59,6 +71,7 @@ abstract final class ArinAnalytics {
       _observer ??= FirebaseAnalyticsObserver(analytics: _instance!);
       _enabled = true;
       debugPrint('══ ARIN ══ Analytics: enabled.');
+      await _flushPending();
     } catch (e) {
       debugPrint('══ ARIN ══ Analytics init failed (sessiz): $e');
     }
@@ -92,10 +105,44 @@ abstract final class ArinAnalytics {
   /// Parametre değerleri: String veya num (List/Map yollamıyoruz — filtre
   /// ihtiyacı olmadıkça basit tutuyoruz).
   static Future<void> log(String name, [Map<String, Object>? params]) async {
-    if (!_enabled) return;
+    if (!_enabled) {
+      if (_pending.length >= _maxPending) _pending.removeFirst();
+      _pending.add((name, params));
+      return;
+    }
+    await _send(name, params);
+  }
+
+  static Future<void> _flushPending() async {
+    while (_pending.isNotEmpty) {
+      final (name, params) = _pending.removeFirst();
+      await _send(name, params);
+    }
+  }
+
+  static Future<void> _send(String name, Map<String, Object>? params) async {
     try {
+      final sink = _debugSink;
+      if (sink != null) return await sink(name, params);
       await _instance?.logEvent(name: name, parameters: params);
     } catch (_) {}
+  }
+
+  /// Testlerde Firebase olmadan [enable] davranışını taklit eder.
+  @visibleForTesting
+  static Future<void> debugEnableWith(
+    Future<void> Function(String name, Map<String, Object>? params) sink,
+  ) async {
+    _debugSink = sink;
+    _enabled = true;
+    await _flushPending();
+  }
+
+  @visibleForTesting
+  static void debugReset() {
+    _debugSink = null;
+    _enabled = false;
+    _pending.clear();
   }
 
   // ── Kısa yollar (typo'suz) ────────────────────────────────────────────

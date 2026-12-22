@@ -8,7 +8,18 @@ const String kMembershipOfferStartedAtKey = 'membership_offer_started_at_ms';
 /// Anket cevabı (son seçilen). Analiz için saklanır.
 const String kMembershipOfferSurveyAnswerKey = 'membership_offer_survey_answer';
 
-/// Ödeme ekranından vazgeçene bir kez gösterilen indirimli yıllık teklif.
+/// Son anket cevabı ölçüme gönderildi mi. 1.1.21'de cevaplar yalnızca cihazda
+/// kaldı; bu bayrak onların sonraki sürümde bir kez gönderilmesini sağlar.
+const String kMembershipOfferSurveySentKey = 'membership_offer_survey_sent';
+
+/// Cihazda kalmış, henüz gönderilmemiş anket cevabı; yoksa null.
+String? unsentMembershipSurveyAnswer(SharedPreferences prefs) {
+  if (prefs.getBool(kMembershipOfferSurveySentKey) == true) return null;
+  final answer = prefs.getString(kMembershipOfferSurveyAnswerKey)?.trim();
+  return (answer == null || answer.isEmpty) ? null : answer;
+}
+
+/// Ödeme ekranından vazgeçene bir kez gösterilen indirimli aylık teklif.
 ///
 /// Teklif kullanıcı başına tek seferliktir: başladığı andan itibaren
 /// [duration] boyunca geçerlidir, süre bitince bir daha gösterilmez.
@@ -45,7 +56,7 @@ abstract final class MembershipOffer {
     return start.add(duration);
   }
 
-  /// Yüzde indirim: yıllık 249,99 → teklif 174,99 için 30.
+  /// Yüzde indirim: aylık 99,99 → teklif 69,99 için 30.
   static int discountPercent({required double regular, required double offer}) {
     if (regular <= 0 || offer <= 0 || offer >= regular) return 0;
     return ((1 - offer / regular) * 100).round();

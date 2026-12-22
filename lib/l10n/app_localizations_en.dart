@@ -5137,7 +5137,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pray on time, keep up your dhikr, ask what\'s on your mind. Arın is with you every day, ad-free and fully unlocked.';
 
   @override
-  String get membershipGatePerYear => 'once a year';
+  String get membershipGatePerMonth => 'once a month';
 
   @override
   String get membershipGateRenewal =>
@@ -5177,19 +5177,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipGateCta => 'Start yearly membership';
 
   @override
-  String membershipGateTrialBadge(int days) {
-    return 'First $days days free';
-  }
+  String get membershipGateMonthlyCta => 'Start monthly membership';
 
   @override
-  String membershipGateTrialCta(int days) {
-    return 'Start $days-day free trial';
-  }
-
-  @override
-  String membershipGateTrialRenewal(int days, String price) {
-    return 'Use Arın free for $days days. If you don\'t cancel before the trial ends, $price is charged yearly and renews each year. You can cancel anytime in Settings.';
-  }
+  String get membershipGateMonthlyRenewal =>
+      'Charged once a month and renews monthly. You can cancel anytime in Settings.';
 
   @override
   String get membershipGateApple => 'Payment is secured by Apple.';
@@ -5225,11 +5217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String membershipGatePerDay(String amount) {
     return 'Only $amount a day';
-  }
-
-  @override
-  String membershipGatePerDayKurus(int kurus) {
-    return '$kurus kuruş';
   }
 
   @override
@@ -5277,7 +5264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipOfferInstead => 'Instead of';
 
   @override
-  String get membershipOfferPerYearSuffix => '/year';
+  String get membershipPerMonthSuffix => '/month';
 
   @override
   String membershipOfferPersonal(String name) {
@@ -5302,7 +5289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String membershipOfferRenewal(String price) {
-    return '$price per year. Renews yearly at the same price. You can cancel anytime in Settings.';
+    return '$price per month. Renews monthly at the same price. You can cancel anytime in Settings.';
   }
 
   @override
@@ -5316,7 +5303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String membershipOfferLiveBody(String price) {
-    return '$price a year. Tap before time runs out to pick up where you left off.';
+    return '$price a month. Tap before time runs out to pick up where you left off.';
   }
 
   @override
@@ -5484,6 +5471,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLegacyOwnedPrice => 'Your launch price still applies';
+
+  @override
+  String get premiumOwnedPrice => 'Your current price still applies';
 
   @override
   String get premiumFooterText1 =>

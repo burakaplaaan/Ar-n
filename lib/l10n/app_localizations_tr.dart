@@ -5123,7 +5123,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Namazını vaktinde kıl, zikrini aksatma, aklına takılanı sor. Arın her gün yanında; reklamsız ve kilitsiz.';
 
   @override
-  String get membershipGatePerYear => 'yılda bir kez';
+  String get membershipGatePerMonth => 'ayda bir kez';
 
   @override
   String get membershipGateRenewal =>
@@ -5164,19 +5164,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get membershipGateCta => 'Yıllık üyeliği başlat';
 
   @override
-  String membershipGateTrialBadge(int days) {
-    return 'İlk $days gün ücretsiz';
-  }
+  String get membershipGateMonthlyCta => 'Aylık üyeliği başlat';
 
   @override
-  String membershipGateTrialCta(int days) {
-    return '$days gün ücretsiz başla';
-  }
-
-  @override
-  String membershipGateTrialRenewal(int days, String price) {
-    return '$days gün boyunca ücretsiz kullan. Deneme bitmeden iptal etmezsen yıllık $price tahsil edilir ve ödeme her yıl yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
-  }
+  String get membershipGateMonthlyRenewal =>
+      'Ödeme ayda bir kez alınır ve her ay yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
 
   @override
   String get membershipGateApple => 'Ödeme Apple güvencesinde.';
@@ -5213,11 +5205,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String membershipGatePerDay(String amount) {
     return 'Günde yalnızca $amount';
-  }
-
-  @override
-  String membershipGatePerDayKurus(int kurus) {
-    return '$kurus kuruş';
   }
 
   @override
@@ -5266,7 +5253,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get membershipOfferInstead => 'Yerine';
 
   @override
-  String get membershipOfferPerYearSuffix => '/yıl';
+  String get membershipPerMonthSuffix => '/ay';
 
   @override
   String membershipOfferPersonal(String name) {
@@ -5291,7 +5278,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String membershipOfferRenewal(String price) {
-    return 'Yıllık $price. Ödeme her yıl aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
+    return 'Aylık $price. Ödeme her ay aynı fiyattan yenilenir. İstediğin zaman Ayarlar\'dan iptal edebilirsin.';
   }
 
   @override
@@ -5305,7 +5292,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String membershipOfferLiveBody(String price) {
-    return 'Yıllık $price. Süre dolmadan dokun, kaldığın yerden devam et.';
+    return 'Aylık $price. Süre dolmadan dokun, kaldığın yerden devam et.';
   }
 
   @override
@@ -5474,6 +5461,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumLegacyOwnedPrice => 'Lansman fiyatın geçerli';
+
+  @override
+  String get premiumOwnedPrice => 'Mevcut fiyatın geçerli';
 
   @override
   String get premiumFooterText1 =>

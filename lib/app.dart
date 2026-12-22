@@ -439,7 +439,11 @@ class _ArinAppState extends ConsumerState<ArinApp> with WidgetsBindingObserver {
       AdMobService.setRewardedPreloadForeground(true);
       // Kullanıcı Android/iOS sistem ayarlarında bildirim iznini değiştirmiş
       // olabilir; görünür yayın topic üyeliğini izinle yeniden uzlaştır.
-      unawaited(FcmTokenService.syncBroadcastSubscriptionIfAuthorized());
+      // Üyelik kapısında Firebase ölçüm için açık olsa da, kurulumu bitirmemiş
+      // kullanıcı yayın bildirimlerine abone edilmez.
+      if (_isOnboardingCompletedForMaintenance()) {
+        unawaited(FcmTokenService.syncBroadcastSubscriptionIfAuthorized());
+      }
       // Scheduler'lar 30 sn soğutma uygular; kullanıcı dakikalar içinde
       // uygulamayı tekrar tekrar açarsa yaklaşmakta olan bir alarm iptal edilip
       // yeniden kuyruğa alınarak kaçırılmaz. Ayarlar sayfası toggle'ında
